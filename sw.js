@@ -1,7 +1,7 @@
 // Offline: when the network is gone, a missing page still gets the Bureau.
 const CACHE = "bureau-v1";
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
-const FILES = ["/404.html", "/", "/assets/bureau.css", "/assets/form404.js", "/assets/core.js", "/assets/eye.svg", "/sitemap.xml"].map((f) => BASE + f);
+const FILES = ["/404.html", "/", "/assets/bureau.css", "/assets/eye.svg", "/sitemap.xml"].map((f) => BASE + f);
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
