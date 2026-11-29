@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-base="/onion404">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form 404-B · Bureau of Misplaced Travellers</title>
+<meta name="description" content="This page does not exist in this universe. Declare yourself to the Bureau of Misplaced Travellers and be returned home.">
+<meta name="theme-color" content="#07060b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/onion404/assets/eye.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Homemade+Apple&display=swap">
+<link rel="stylesheet" href="/onion404/assets/bureau.css">
+<script type="module" src="/onion404/assets/form404.js"></script>
+</head>
+<body class="is-404">
+<a class="skip" href="#home-link">Skip to the way home</a>
+
+<div class="void" aria-hidden="true">
+  <div class="ghosts" id="ghosts"></div>
+  <svg class="eye" id="eye" viewBox="0 0 600 300">
+    <defs>
+      <clipPath id="lids"><path id="lid-shape" d="M10 150 Q300 -40 590 150 Q300 340 10 150 Z"/></clipPath>
+      <radialGradient id="sclera" cx="50%" cy="50%" r="60%">
+        <stop offset="0" stop-color="#f3ead6"/><stop offset=".7" stop-color="#e2d2b4"/><stop offset="1" stop-color="#8e6f55"/>
+      </radialGradient>
+      <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#2a0c05"/><stop offset=".42" stop-color="#7a2c0e"/><stop offset=".8" stop-color="#b3541b"/><stop offset="1" stop-color="#1c0703"/>
+      </radialGradient>
+    </defs>
+    <g clip-path="url(#lids)">
+      <rect width="600" height="300" fill="url(#sclera)"/>
+      <g id="veins" stroke="#9b2a1f" stroke-width="1.2" fill="none" opacity=".55"></g>
+      <g id="iris-g">
+        <circle cx="300" cy="150" r="98" fill="url(#iris)"/>
+        <g id="striae" stroke="#e0a14a" stroke-width=".7" opacity=".45"></g>
+        <circle cx="300" cy="150" r="98" fill="none" stroke="#120402" stroke-width="5"/>
+        <circle id="pupil" cx="300" cy="150" r="36" fill="#050304"/>
+        <ellipse cx="330" cy="118" rx="12" ry="8" fill="#fff" opacity=".7"/>
+      </g>
+    </g>
+    <path id="lid-line" d="M10 150 Q300 -40 590 150" fill="none" stroke="#0b0710" stroke-width="10"/>
+    <path d="M10 150 Q300 340 590 150" fill="none" stroke="#0b0710" stroke-width="6"/>
+  </svg>
+</div>
+
+<header class="topline">
+  <p><strong>404.</strong> <span id="plain">There is no page at this address on this site.</span></p>
+  <nav class="topnav" aria-label="Way home">
+    <a id="home-link" href="/onion404/">← Return to the home universe</a>
+    <button type="button" class="sound" id="sound" aria-pressed="false">Sound: off</button>
+  </nav>
+</header>
+
+<main class="desk">
+  <form class="sheet" id="form" action="/onion404/" method="get" novalidate>
+    <span class="hole h1" aria-hidden="true"></span><span class="hole h2" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <p class="dept">Bureau of Misplaced Travellers · Interdimensional Customs</p>
+      <p class="formno">FORM 404-B</p>
+    </div>
+    <h1>Declaration of a Traveller<br>Who Arrived Nowhere</h1>
+    <p class="fine">The page you asked for does not exist in this universe. It exists in others. Complete this form in triplicate to be returned. One copy is kept by you, one by us, and one by the thing that reads them.</p>
+
+    <dl class="fields">
+      <div class="f"><dt>Point of departure</dt><dd class="typed" id="v-from">/</dd></div>
+      <div class="f"><dt>Universe of origin</dt><dd class="typed" id="v-branch">Branch 1,000,000</dd></div>
+      <div class="f"><dt>Time of arrival</dt><dd class="typed" id="v-time">now</dd></div>
+      <div class="f" id="f-crossings" hidden><dt>Previous crossings</dt><dd class="typed" id="v-cross">0</dd></div>
+    </dl>
+
+    <div class="f dest">
+      <label for="to">Intended destination</label>
+      <div class="dest-row">
+        <select id="to" name="to">
+          <option value="/">Home (the front desk)</option>
+        </select>
+        <span class="clerk" id="clerk"></span>
+      </div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="f sign">
+      <label for="sig-name">Signature of traveller</label>
+      <div class="sig-box">
+        <canvas id="sig" width="900" height="160" aria-hidden="true"></canvas>
+        <input id="sig-name" name="name" type="text" autocomplete="off" maxlength="40" placeholder="Draw above, or type your name here">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="submit" type="submit" id="submit">Sign and return home</button>
+      <span class="warn">Do not look up while the form is processed.</span>
+    </div>
+
+    <div class="stamp" id="stamp" aria-hidden="true"><span>Return</span><span>approved</span><small id="stamp-sub">Bureau of Misplaced Travellers</small></div>
+    <p class="redpencil" id="redpencil" hidden></p>
+  </form>
+
+  <section class="outcome" id="outcome" hidden aria-live="polite">
+    <h2>You may go.</h2>
+    <p id="outcome-text">Your return has been approved.</p>
+    <p class="outcome-links">
+      <a class="go" id="go" href="/onion404/">Go</a>
+      <a id="dl" href="#" download="form-404-b-yellow-copy.png">Keep your yellow copy</a>
+    </p>
+  </section>
+
+  <noscript>
+    <section class="outcome">
+      <h2>The Bureau can't process forms without JavaScript.</h2>
+      <p>You can still go home: <a href="/onion404/">front desk</a> · <a href="/onion404/arrivals/">arrivals</a> · <a href="/onion404/departures/">departures</a> · <a href="/onion404/lost-property/">lost property</a></p>
+    </section>
+  </noscript>
+</main>
+</body>
+</html>
