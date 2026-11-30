@@ -117,35 +117,53 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
 
   // ── the eyes ──
   const cv = $("#sky"), cx = cv.getContext("2d");
-  let W = 0, H = 0, eyes = [], born = performance.now(), snap = -9, seed = 404, shownState = "", shownCount = -1;
+  // depth layers: far eyes are drawn small and scaled up (cheap blur), mid eyes slightly soft
+  const FAR = document.createElement("canvas"), fx = FAR.getContext("2d"), MID = document.createElement("canvas"), mx = MID.getContext("2d");
+  const FAR_K = .32, MID_K = .62;
+  let TXT = { left: 0, right: 0, top: 0, bottom: 0 }, W = 0, H = 0, eyes = [], born = performance.now(), snap = -9, snapRot = 0, seed = 404, shownState = "", shownCount = -1;
   const ptr = { x: 0, y: 0, on: false };
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const backOut = (t) => { t = clamp(t); const c = 2.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3), smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const INK = "#0a0204";
 
-  // one iris, painted once: fibres, rings, a ragged collarette. Everything else is drawn live.
+  // one iris, painted once. Cel zones with hard edges, fine fibres, and the signature:
+  // a broken "thorn ring" (inward teeth of uneven length) inside a ring of ticks, with one healed notch.
   function paintIris(hue) {
     const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d"), R = rng(hue * 31 + 7), m = S / 2;
-    const col = (l, a = 1) => `hsla(${hue}, 92%, ${l}%, ${a})`;
-    const bg = g.createRadialGradient(m, m, m * .12, m, m, m);
-    bg.addColorStop(0, col(62)); bg.addColorStop(.38, col(46)); bg.addColorStop(.8, col(26)); bg.addColorStop(1, col(8));
-    g.fillStyle = bg; g.beginPath(); g.arc(m, m, m, 0, 7); g.fill();
-    for (let i = 0; i < 520; i++) {                       // fibres
-      const a = R() * 6.283, r0 = m * (.2 + R() * .2), r1 = m * (.55 + R() * .43), w = a + (R() - .5) * .05;
-      g.strokeStyle = R() < .5 ? col(72, .1 + R() * .25) : col(6, .12 + R() * .3); g.lineWidth = .6 + R() * 2;
+    const col = (l, a = 1, s = 88) => `hsla(${hue}, ${s}%, ${l}%, ${a})`;
+    g.save(); g.beginPath(); g.arc(m, m, m, 0, 7); g.clip();
+    g.fillStyle = col(24); g.fillRect(0, 0, S, S);                                           // base tone
+    g.fillStyle = col(40); g.beginPath(); g.arc(m, m + m * .3, m * .82, 0, 7); g.fill();     // cel: light pooled in the lower half
+    g.fillStyle = col(54); g.beginPath(); g.arc(m + m * .06, m + m * .5, m * .5, 0, 7); g.fill();
+    g.fillStyle = col(12); g.beginPath(); g.arc(m, m - m * .9, m * 1.05, 0, 7); g.fill();     // cel: hard top shadow band
+    for (let i = 0; i < 640; i++) {                                                           // fibres
+      const a = R() * 6.283, r0 = m * (.24 + R() * .14), r1 = m * (.5 + R() * .46), w = a + (R() - .5) * .07;
+      g.strokeStyle = R() < .45 ? col(70, .08 + R() * .2) : col(4, .1 + R() * .28); g.lineWidth = .5 + R() * 1.6;
       g.beginPath(); g.moveTo(m + Math.cos(a) * r0, m + Math.sin(a) * r0); g.quadraticCurveTo(m + Math.cos(w) * (r0 + r1) / 2, m + Math.sin(w) * (r0 + r1) / 2, m + Math.cos(a) * r1, m + Math.sin(a) * r1); g.stroke();
     }
-    for (const [rr, lw, al] of [[.56, 5, .75], [.74, 2.5, .6], [.9, 9, .8]]) {   // rings, each one broken
-      g.strokeStyle = `rgba(8,0,3,${al})`; g.lineWidth = lw;
-      const gaps = 3 + Math.floor(R() * 3), off = R() * 6.283;
-      for (let k = 0; k < gaps; k++) { g.beginPath(); g.arc(m, m, m * rr, off + k * 6.283 / gaps + .12, off + (k + 1) * 6.283 / gaps - .12); g.stroke(); }
+    g.restore();
+    // tick ring
+    g.strokeStyle = "rgba(8,0,3,.8)";
+    for (let k = 0; k < 60; k++) { const a = k * 6.283 / 60, L = k % 5 === 0 ? .1 : .045; g.lineWidth = k % 5 === 0 ? 3 : 1.4; g.beginPath(); g.moveTo(m + Math.cos(a) * m * .86, m + Math.sin(a) * m * .86); g.lineTo(m + Math.cos(a) * m * (.86 - L), m + Math.sin(a) * m * (.86 - L)); g.stroke(); }
+    // thorn ring: a ring broken in one place, with inward teeth
+    const off = -1.2, gap = .34;
+    g.strokeStyle = "rgba(8,0,3,.92)"; g.lineWidth = m * .035; g.beginPath(); g.arc(m, m, m * .64, off + gap, off + 6.283); g.stroke();
+    g.fillStyle = "rgba(8,0,3,.92)";
+    for (let k = 0; k < 13; k++) {
+      const a = off + gap + .2 + k * (6.283 - gap - .3) / 13 + (R() - .5) * .08, len = m * (.1 + R() * R() * .22), w = .06 + R() * .035;
+      g.beginPath(); g.moveTo(m + Math.cos(a - w) * m * .64, m + Math.sin(a - w) * m * .64);
+      g.quadraticCurveTo(m + Math.cos(a + w * .2) * (m * .64 - len * .5), m + Math.sin(a + w * .2) * (m * .64 - len * .5), m + Math.cos(a + w * .9) * (m * .64 - len), m + Math.sin(a + w * .9) * (m * .64 - len));
+      g.lineTo(m + Math.cos(a + w) * m * .64, m + Math.sin(a + w) * m * .64); g.fill();
     }
-    g.fillStyle = `rgba(8,0,3,.85)`;                        // marks between the rings
-    for (let k = 0; k < 6; k++) { const a = k * 6.283 / 6 + .3; g.save(); g.translate(m + Math.cos(a) * m * .65, m + Math.sin(a) * m * .65); g.rotate(a); g.beginPath(); g.moveTo(-m * .07, 0); g.quadraticCurveTo(0, -m * .035, m * .07, 0); g.quadraticCurveTo(0, m * .035, -m * .07, 0); g.fill(); g.restore(); }
-    g.beginPath();                                          // collarette
-    for (let i = 0; i <= 90; i++) { const a = i / 90 * 6.283, r = m * (.3 + (i % 2) * .05 + R() * .03); g[i ? "lineTo" : "moveTo"](m + Math.cos(a) * r, m + Math.sin(a) * r); }
-    g.closePath(); g.fillStyle = `hsla(${hue + 28}, 100%, 62%, .5)`; g.fill();
-    g.strokeStyle = "rgba(6,0,2,.95)"; g.lineWidth = m * .09; g.beginPath(); g.arc(m, m, m * .955, 0, 7); g.stroke();   // limbal ring
+    g.strokeStyle = col(74, .55, 95); g.lineWidth = 2; g.beginPath(); g.arc(m, m, m * .64 + m * .03, off + gap + .3, off + 2.2); g.stroke();   // cel edge light on the ring
+    g.strokeStyle = col(66, .7, 95); g.lineWidth = 3; g.beginPath(); g.arc(m, m, m * .64, off + .04, off + gap - .04); g.stroke();             // the healed notch
+    g.beginPath();                                                                               // collarette
+    for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.283, r = m * (.29 + (i % 2) * .045 + R() * .025); g[i ? "lineTo" : "moveTo"](m + Math.cos(a) * r, m + Math.sin(a) * r); }
+    g.closePath(); g.fillStyle = `hsla(${hue + 22}, 96%, 60%, .55)`; g.fill(); g.strokeStyle = "rgba(8,0,3,.5)"; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = "rgba(6,0,2,.96)"; g.lineWidth = m * .085; g.beginPath(); g.arc(m, m, m * .955, 0, 7); g.stroke();   // limbal ring
+    g.strokeStyle = col(50, .5); g.lineWidth = 1.5; g.beginPath(); g.arc(m, m, m * .9, .5, 2.6); g.stroke();             // rim catchlight, lower
     return c;
   }
   const IRIS = {};
@@ -156,88 +174,187 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     const P = (t) => [lerp(IN[0], OUT[0], t), lerp(IN[1], OUT[1], t)], mix = (a, b) => [lerp(a[0], b[0], o), lerp(a[1], b[1], o)];
     return { u1: mix(P(.3), [-.55, -.72]), u2: mix(P(.7), [.42, -.86]), l1: mix(P(.7), [.52, .46]), l2: mix(P(.3), [-.42, .56]) };
   }
-  function drawEye(e, t) {
-    const o = e.open; if (o <= 0) return;
-    const L = lids(clamp(o, 0, 1.25));
-    cx.save(); cx.translate(e.x, e.y); cx.rotate(e.rot); cx.scale(e.s * e.flip, e.s);
-    // the flesh it opens in
-    const fg = cx.createRadialGradient(0, 0, .2, 0, 0, 1.7); fg.addColorStop(0, `rgba(70,6,16,${.5 * Math.min(1, o)})`); fg.addColorStop(1, "rgba(70,6,16,0)");
-    cx.fillStyle = fg; cx.fillRect(-1.8, -1.8, 3.6, 3.6);
-    const upper = () => { cx.moveTo(IN[0], IN[1]); cx.bezierCurveTo(L.u1[0], L.u1[1], L.u2[0], L.u2[1], OUT[0], OUT[1]); };
-    cx.save();
-    cx.beginPath(); upper(); cx.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); cx.closePath(); cx.clip();
-    const sc = cx.createRadialGradient(0, -.1, .1, 0, -.1, 1.1); sc.addColorStop(0, "#f7f1e8"); sc.addColorStop(.7, "#e3cfc6"); sc.addColorStop(1, "#b0625e");
-    cx.fillStyle = sc; cx.fillRect(-1.1, -1, 2.2, 2);
-    cx.strokeStyle = "rgba(170,20,34,.6)"; cx.lineWidth = .012;
-    for (const v of e.veins) { cx.beginPath(); v.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); }
-    const ix = e.lx * .3, iy = -.13 + e.ly * .17, R = .6;
-    cx.drawImage(iris(e.hue), ix - R, iy - R, R * 2, R * 2);
-    cx.fillStyle = "#020001"; cx.beginPath(); cx.ellipse(ix, iy, R * (.07 + .3 * e.dil), R * .6, 0, 0, 7); cx.fill();       // slit pupil
-    cx.strokeStyle = "rgba(48,0,12,.55)"; cx.lineWidth = .34; cx.beginPath(); upper(); cx.stroke();                            // hard shadow under the lid
-    cx.fillStyle = "rgba(255,255,255,.95)"; cx.beginPath(); cx.ellipse(ix - R * .36, iy - R * .34, R * .2, R * .12, -.5, 0, 7); cx.fill();
-    cx.beginPath(); cx.arc(ix + R * .34, iy + R * .36, R * .055, 0, 7); cx.fill();
-    cx.restore();
+  const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; };
+
+  function drawEye(e, t, g) {
+    const o = e.open, sl = e.slit || 0;
+    g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.s * e.flip, e.s);
+    if (o <= 0) {                                                                                 // the red slit, before it opens
+      if (sl > 0) {
+        const a = [lerp(0, IN[0], sl), lerp(-.035, IN[1], sl)], b = [lerp(0, OUT[0], sl), lerp(-.035, OUT[1], sl)];
+        g.lineCap = "round"; g.strokeStyle = "rgba(160,10,30,.28)"; g.lineWidth = .05; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(0, -.05, b[0], b[1]); g.stroke();
+        g.strokeStyle = "rgba(232,40,58,.95)"; g.lineWidth = .009; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(0, -.05, b[0], b[1]); g.stroke();
+      }
+      g.restore(); return;
+    }
+    const L = lids(clamp(o, 0, 1.25)), oo = Math.min(1, o);
+    const fg = g.createRadialGradient(0, 0, .2, 0, 0, 1.7); fg.addColorStop(0, `rgba(70,6,16,${.45 * oo})`); fg.addColorStop(1, "rgba(70,6,16,0)");
+    g.fillStyle = fg; g.fillRect(-1.8, -1.8, 3.6, 3.6);
+    const upper = () => { g.moveTo(IN[0], IN[1]); g.bezierCurveTo(L.u1[0], L.u1[1], L.u2[0], L.u2[1], OUT[0], OUT[1]); };
+    const lower = () => { g.moveTo(OUT[0], OUT[1]); g.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); };
+    g.save();
+    g.beginPath(); upper(); g.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); g.closePath(); g.clip();
+    const sc = g.createRadialGradient(.05, 0, .1, .05, 0, 1.1); sc.addColorStop(0, "#f2ebe1"); sc.addColorStop(.62, "#ddc9bf"); sc.addColorStop(1, "#a65a57");
+    g.fillStyle = sc; g.fillRect(-1.1, -1, 2.2, 2);
+    g.strokeStyle = "rgba(170,20,34,.5)"; g.lineWidth = .009;
+    for (const v of e.veins) { g.beginPath(); v.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+    const ix = e.lx * .3, iy = -.12 + e.ly * .17, R = .6;
+    g.drawImage(iris(e.hue), ix - R, iy - R, R * 2, R * 2);
+    const pw = R * (.035 + .22 * e.dil), ph = R * .62;                                              // pupil: a vesica slit with a red rim
+    g.beginPath(); g.moveTo(ix, iy - ph); g.quadraticCurveTo(ix + pw * 2, iy, ix, iy + ph); g.quadraticCurveTo(ix - pw * 2, iy, ix, iy - ph); g.closePath();
+    g.fillStyle = "#020001"; g.fill(); g.strokeStyle = "rgba(255,60,70,.35)"; g.lineWidth = .012; g.stroke();
+    // cel shadow cast by the upper lid: a hard-edged band, not a blur
+    g.fillStyle = "rgba(40,0,10,.5)"; g.beginPath(); upper();
+    g.bezierCurveTo(L.u2[0], L.u2[1] + .3, L.u1[0], L.u1[1] + .34, IN[0], IN[1] + .06); g.closePath(); g.fill();
+    g.fillStyle = "rgba(40,0,10,.35)"; g.beginPath(); g.moveTo(IN[0], IN[1]); g.quadraticCurveTo(-.82, .1, -.72, .5); g.lineTo(-1.1, .6); g.closePath(); g.fill();   // inner-corner shade
+    // wet highlights: a sharp kite and a pin
+    g.fillStyle = "rgba(255,252,248,.96)"; const hx = ix - R * .36, hy = iy - R * .2;
+    g.beginPath(); g.moveTo(hx - R * .2, hy + R * .02); g.lineTo(hx, hy - R * .1); g.lineTo(hx + R * .14, hy - R * .02); g.lineTo(hx - R * .02, hy + R * .08); g.closePath(); g.fill();
+    g.beginPath(); g.arc(ix + R * .36, iy + R * .34, R * .045, 0, 7); g.fill();
+    g.strokeStyle = "rgba(255,240,236,.45)"; g.lineWidth = .012; g.beginPath();                 // tear line on the lower waterline
+    for (let i = 0; i <= 12; i++) { const [x, y] = bez(OUT, L.l1, L.l2, IN, .15 + i / 12 * .7); g[i ? "lineTo" : "moveTo"](x, y - .035); } g.stroke();
+    g.restore();
+    // subsurface red at the lower rim, then the tear duct
+    g.strokeStyle = `rgba(190,30,44,${.55 * oo})`; g.lineWidth = .05; g.beginPath(); lower(); g.stroke();
+    g.fillStyle = `rgba(214,96,104,${.9 * oo})`; g.beginPath(); g.ellipse(IN[0] + .07, IN[1] + .03, .07, .045, .3, 0, 7); g.fill();
     // ink
-    cx.strokeStyle = "#020001"; cx.lineCap = "round"; cx.lineJoin = "round";
-    cx.lineWidth = .1; cx.beginPath(); upper(); cx.stroke();
-    cx.fillStyle = "#020001"; cx.beginPath(); cx.moveTo(.62, -.5 * o - .02); cx.quadraticCurveTo(1.02, -.3, 1.3, -.42 - .1 * o); cx.quadraticCurveTo(1.08, -.14, OUT[0], OUT[1] + .02); cx.closePath(); cx.fill();   // the wing
-    cx.lineWidth = .035; cx.beginPath(); cx.moveTo(OUT[0], OUT[1]); cx.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); cx.stroke();
-    cx.strokeStyle = `rgba(120,14,30,${.8 * Math.min(1, o)})`; cx.lineWidth = .022;
-    cx.beginPath(); cx.moveTo(-.82, -.3 - .2 * o); cx.bezierCurveTo(-.4, -.86 - .1 * o, .4, -1 - .1 * o, .95, -.52 - .1 * o); cx.stroke();     // crease
-    cx.beginPath(); cx.moveTo(-.6, .5 * o + .1); cx.quadraticCurveTo(0, .72 * o + .1, .6, .46 * o + .06); cx.stroke();                          // under-eye
-    cx.restore();
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineCap = "round"; g.lineJoin = "round";
+    g.lineWidth = .1; g.beginPath(); upper(); g.stroke();
+    g.beginPath(); g.moveTo(.62, -.5 * o - .02); g.quadraticCurveTo(1.02, -.3, 1.32, -.44 - .1 * o); g.quadraticCurveTo(1.08, -.13, OUT[0], OUT[1] + .03); g.closePath(); g.fill();   // the wing
+    // lash clumps on the outer two thirds: groups of tapered strokes
+    for (let k = 0; k < e.lash.length; k++) {
+      const [tt, len, bend] = e.lash[k], [x, y] = bez(IN, L.u1, L.u2, OUT, tt), [x2, y2] = bez(IN, L.u1, L.u2, OUT, Math.min(1, tt + .01));
+      let nx = y2 - y, ny = -(x2 - x); const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d; if (ny > 0) { nx = -nx; ny = -ny; }
+      const l = len * (.4 + .6 * oo), tx = x + (nx + .5 + bend) * l, ty = y + (ny - .1) * l;
+      g.beginPath(); g.moveTo(x - .025, y + .01); g.quadraticCurveTo(x + nx * l * .5, y + ny * l * .5 - .02, tx, ty); g.lineTo(x + .025, y + .01); g.closePath(); g.fill();
+    }
+    g.lineWidth = .032; g.beginPath(); lower(); g.stroke();
+    for (const tt of [.12, .2, .28]) { const [x, y] = bez(OUT, L.l1, L.l2, IN, tt); g.lineWidth = .014; g.beginPath(); g.moveTo(x, y); g.lineTo(x + .03, y + .07 * oo); g.stroke(); }   // lower lashes, sparse
+    // skin: lid fold, a second faint crease, under-eye
+    g.strokeStyle = `rgba(120,14,30,${.85 * oo})`; g.lineWidth = .024;
+    g.beginPath(); g.moveTo(-.82, -.3 - .2 * o); g.bezierCurveTo(-.4, -.86 - .1 * o, .4, -1 - .1 * o, .95, -.52 - .1 * o); g.stroke();
+    g.strokeStyle = `rgba(120,14,30,${.4 * oo})`; g.lineWidth = .012;
+    g.beginPath(); g.moveTo(-.4, -.8 - .1 * o); g.bezierCurveTo(-.1, -1.02 - .1 * o, .35, -1.08 - .1 * o, .7, -.9 - .1 * o); g.stroke();
+    g.beginPath(); g.moveTo(1.16, -.1); g.lineTo(1.3, -.04); g.moveTo(1.12, .0); g.lineTo(1.24, .08); g.stroke();
+    g.strokeStyle = `rgba(120,14,30,${.7 * oo})`; g.lineWidth = .018;
+    g.beginPath(); g.moveTo(-.6, .5 * o + .1); g.quadraticCurveTo(0, .72 * o + .1, .6, .46 * o + .06); g.stroke();
+    g.restore();
+  }
+
+  // speed lines: thin tapered strokes around the big eye that draw outward and fade (low area, no flashing)
+  function streaks(b, p, alpha, rot) {
+    if (alpha <= 0) return;
+    const cxp = b.x + .1 * b.s, cyp = b.y - .1 * b.s, ep = easeOut(p);
+    for (const l of b.lines) {
+      const a = l.a + rot, ex = Math.cos(a), ey = Math.sin(a);
+      const r0 = l.r0 + ep * .25, r1 = r0 + l.len * ep;
+      const x0 = cxp + ex * b.s * 1.5 * r0, y0 = cyp + ey * b.s * 1.05 * r0, x1 = cxp + ex * b.s * 1.5 * r1, y1 = cyp + ey * b.s * 1.05 * r1;
+      const inT = (x, y) => (x > TXT.left - 24 && x < TXT.right + 24 && y > TXT.top - 24 && y < TXT.bottom + 24) || y < 70 || y > H - 90;
+      if (inT(x1, y1) || inT((x0 + x1) / 2, (y0 + y1) / 2) || inT(x0, y0)) continue;   // never over the words, header or footer
+      const nx = -ey * l.w, ny = ex * l.w;
+      cx.fillStyle = l.red ? `rgba(210,22,44,${.5 * alpha})` : `rgba(236,226,214,${.22 * alpha})`;
+      cx.beginPath(); cx.moveTo(x0 + nx, y0 + ny); cx.lineTo(x1, y1); cx.lineTo(x0 - nx, y0 - ny); cx.closePath(); cx.fill();
+    }
   }
 
   function layout() {
     const dpr = Math.min(2, devicePixelRatio || 1);
     W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    FAR.width = Math.ceil(W * FAR_K); FAR.height = Math.ceil(H * FAR_K); MID.width = Math.ceil(W * MID_K); MID.height = Math.ceil(H * MID_K);
     const R = rng(seed), narrow = W < 700;
     const veins = () => Array.from({ length: 9 }, (_, i) => { const Lf = i % 2 === 0; const pts = [[Lf ? -1 : 1, (R() - .5) * .3]]; for (let k = 0; k < 4; k++) { const [x, y] = pts[pts.length - 1]; pts.push([x + (Lf ? 1 : -1) * (.08 + R() * .1), y + (R() - .5) * .22]); } return pts; });
-    const big = { x: narrow ? W * .5 : W * .66, y: narrow ? H * .27 : H * .4, s: narrow ? W * .4 : Math.min(W * .25, H * .4), rot: -.04, flip: 1, hue: 352, at: 1.1, big: true };
-    const text = $(".lost").getBoundingClientRect();
-    eyes = [big];
-    let tries = 0;
-    while (eyes.length < (narrow ? 9 : 15) && tries++ < 600) {
-      const s = (narrow ? 22 : 30) + Math.pow(R(), 1.8) * (narrow ? 44 : 78), x = R() * W, y = R() * H;
-      if (x > text.left - s * 1.4 && x < text.right + s * 1.4 && y > text.top - s && y < text.bottom + s) continue;
-      if (y < 60 + s || y > H - 60 - s) continue;
-      if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.25)) continue;
-      eyes.push({ x, y, s, rot: (R() - .5) * 1.5, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 2.8 + eyes.length * (1.1 + R() * 1.6) });
+    const lash = () => { const out = []; for (const c of [.5, .66, .8, .93]) for (let k = 0; k < 3; k++) out.push([Math.min(.99, c + k * .025 + R() * .01), (.1 + c * .22) * (.75 + R() * .5), c * .5 + R() * .2]); return out; };
+    const text = TXT = $(".lost").getBoundingClientRect();
+    // the big eye crops off the right edge, for scale
+    const bs = narrow ? W * .46 : Math.min(W * .3, H * .5);
+    const big = { x: narrow ? W * .6 : W * .74, y: narrow ? H * .25 : H * .4, s: bs, rot: -.05, flip: 1, hue: 352, at: 1.25, big: true, z: 0 };
+    big.lines = [];
+    for (let i = 0; i < 34; i++) {
+      const a = R() * 6.283, ln = { a, r0: 1.05 + R() * .3, len: .3 + R() * R() * 1.1, w: .6 + R() * 2.2, red: R() < .4 };
+      const ex = big.x + .1 * bs + Math.cos(a) * bs * 1.5 * (ln.r0 + .25 + ln.len), ey = big.y - .1 * bs + Math.sin(a) * bs * 1.05 * (ln.r0 + .25 + ln.len);
+      if (ex > text.left - 20 && ex < text.right && ey > text.top - 20 && ey < text.bottom + 20) continue;
+      big.lines.push(ln);
     }
-    for (const e of eyes) Object.assign(e, { open: 0, lx: 0, ly: 0, dil: .6, veins: veins(), blink: 3 + R() * 6, ph: R() * 9 });
+    const bigBox = { l: big.x - bs * 1.15, r: big.x + bs * 1.45, t: big.y - bs * 1.15, b: big.y + bs * .85 };
+    eyes = [big];
+    // the rest come in asymmetric clusters; each cluster has a near, mid and far member
+    const want = narrow ? 8 : 14, clusters = narrow ? 3 : 4;
+    let tries = 0, ci = 0;
+    const centres = [];
+    while (centres.length < clusters && tries++ < 400) {
+      const x = W * (.04 + R() * .92), y = H * (.12 + R() * .76);
+      if (x > bigBox.l - 20 && x < bigBox.r && y > bigBox.t - 20 && y < bigBox.b + 20) continue;
+      if (x > text.left - 30 && x < text.right + 30 && y > text.top - 40 && y < text.bottom + 30) continue;
+      if (centres.some((c) => Math.hypot(c.x - x, c.y - y) < Math.min(W, H) * .28)) continue;
+      centres.push({ x, y });
+    }
+    tries = 0;
+    while (eyes.length < want && tries++ < 3000 && centres.length) {
+      const c = centres[ci % centres.length]; ci++;
+      const z = R() < .3 ? 2 : R() < .55 ? 1 : 0;                                                  // 0 near, 1 mid, 2 far
+      const s = (narrow ? 16 : 22) * [1.6, 1.05, .7][z] * (.75 + R() * .6), a = R() * 6.283, d = R() * (narrow ? 70 : 120) + s;
+      const x = c.x + Math.cos(a) * d * 1.3, y = c.y + Math.sin(a) * d * .8;
+      if (x > text.left - s * 1.4 && x < text.right + s * 1.4 && y > text.top - s && y < text.bottom + s) continue;
+      if (y < 56 + s || y > H - 56 - s || x < s * 1.2 || x > W - s * 1.4) continue;
+      if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
+      if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.2)) continue;
+      const k = centres.indexOf(c), n = eyes.filter((e) => e.cl === k).length;
+      eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 3 + k * (narrow ? 3.5 : 4.2) + n * (.35 + R() * .5) });
+    }
+    eyes.sort((a, b) => (b.z - a.z) || (a.big ? -1 : b.big ? 1 : 0));   // far first; the big eye leads the near ones
+    for (const e of eyes) Object.assign(e, { open: 0, slit: 0, lx: 0, ly: 0, dil: .6, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
   }
 
   function frame(now) {
     const t = (now - born) / 1000, sn = (now - snap) / 1000;
-    const flash = false; // no inverted frame or shake: photosensitivity
-    cx.save();
-    if (flash) cx.translate((Math.random() - .5) * 14, (Math.random() - .5) * 14);
     cx.fillStyle = "#050305"; cx.fillRect(-20, -20, W + 40, H + 40);
-    let openCount = 0;
+    fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, FAR.width, FAR.height); fx.setTransform(FAR_K, 0, 0, FAR_K, 0, 0);
+    mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, MID.width, MID.height); mx.setTransform(MID_K, 0, 0, MID_K, 0, 0);
+    const big = eyes[0] && eyes.find((e) => e.big);
+    // red glow eases up behind the big eye (and a little more after a click), never flashes
+    if (big) {
+      const g0 = calm ? 1 : smooth((t - big.at) / 1.6), g1 = calm || sn < 0 ? 0 : smooth(sn / .45) * (1 - smooth((sn - .45) / 1.4));
+      const ga = .2 * g0 + .1 * g1;
+      if (ga > 0) { const rg = cx.createRadialGradient(big.x, big.y, big.s * .2, big.x, big.y, big.s * 2.2); rg.addColorStop(0, `rgba(140,8,24,${ga})`); rg.addColorStop(1, "rgba(140,8,24,0)"); cx.fillStyle = rg; cx.fillRect(0, 0, W, H); }
+      if (!calm) {
+        const age = t - big.at;
+        if (age > .15 && age < 1.6) streaks(big, (age - .15) / .45, 1 - smooth((age - .55) / 1.05), 0);
+        if (sn >= 0 && sn < 1.3) streaks(big, sn / .4, 1 - smooth((sn - .35) / .95), snapRot);
+      }
+    }
+    let openCount = 0, farN = 0, midN = 0;
     for (const e of eyes) {
       const age = t - e.at;
-      let o = calm ? 1 : age < 0 ? 0 : e.big ? backOut(age / .45) : age < .5 ? .16 * clamp(age / .3) : age < 1.3 ? .16 : .16 + .84 * backOut((age - 1.3) / .4);   // small ones peek first
+      let o;
+      if (calm) o = 1;
+      else if (e.big) { o = age < 0 ? 0 : age < .2 ? .06 * easeOut(age / .2) : .06 + .94 * backOut((age - .2) / .6); e.slit = smooth((t - .35) / .45); }   // slit, hold, then tear open
+      else o = age < 0 ? 0 : age < .5 ? .16 * clamp(age / .3) : age < 1.3 ? .16 : .16 + .84 * backOut((age - 1.3) / .4);   // small ones peek first
       if (!calm && age > e.blink) { const b = (age - e.blink) / .16; if (b < 1) o *= Math.abs(1 - 2 * b); else e.blink = age + 2 + Math.random() * 7; }
-      if (sn >= 0 && sn < .7 && age > 0) o = Math.max(o, 1) * (1 + .22 * (1 - sn / .7));
+      if (!calm && sn >= 0 && sn < 1 && age > 1) {                                                // a click: the lids flinch, then stare wider
+        const fl = .32 * Math.exp(-Math.pow((sn - .09) / .07, 2)), wide = .14 * smooth((sn - .15) / .2) * (1 - smooth((sn - .5) / .5));
+        o = Math.max(o, .3) * (1 - fl + wide);
+      }
       e.open = o; if (o > .5) openCount++;
       const px = ptr.on ? ptr.x : W * .3, py = ptr.on ? ptr.y : H * .75;                      // with no pointer, they read the address with you
       const c = Math.cos(-e.rot), s = Math.sin(-e.rot), dx = px - e.x, dy = py - e.y;
       let lx = (dx * c - dy * s) / (e.s * 2.4) * e.flip, ly = (dx * s + dy * c) / (e.s * 2.4);
       const d = Math.hypot(lx, ly); if (d > 1) { lx /= d; ly /= d; }
-      const jit = calm ? 0 : Math.sin(t * 13 + e.ph) * .012;
+      const jit = calm ? 0 : Math.sin(t * 13 + e.ph) * .01;
       e.lx += (lx + jit - e.lx) * .16; e.ly += (ly - e.ly) * .16;
       const near = clamp(1 - Math.hypot(dx, dy) / (Math.min(W, H) * .7));
-      const want = sn >= 0 && sn < 1.1 ? 0 : .7 - .55 * near;
-      e.dil += (want - e.dil) * .12;
-      drawEye(e, t);
+      const snapping = !calm && sn >= 0 && sn < 1.1, want = snapping ? 0 : .7 - .55 * near;
+      e.dil += (want - e.dil) * (snapping ? .45 : .1);                                            // the pupil snaps narrow, eases back
+      if (e.z === 2) { farN++; drawEye(e, t, fx); }
+      else if (e.z === 1) { if (!midN++ && farN > 0) { cx.save(); cx.globalAlpha = .56; cx.drawImage(FAR, 0, 0, W, H); cx.restore(); farN = -1; } drawEye(e, t, mx); }
+      else {
+        if (farN > 0) { cx.save(); cx.globalAlpha = .56; cx.drawImage(FAR, 0, 0, W, H); cx.restore(); farN = -1; }
+        if (midN > 0) { cx.save(); cx.globalAlpha = .72; cx.drawImage(MID, 0, 0, W, H); cx.restore(); midN = -1; }
+        drawEye(e, t, cx);
+      }
     }
-    if (flash) {                                                                             // impact frame
-      cx.globalCompositeOperation = "difference"; cx.fillStyle = "#fff"; cx.fillRect(-20, -20, W + 40, H + 40); cx.globalCompositeOperation = "source-over";
-      const b = eyes[0], R = rng(Math.floor(now / 40)); cx.fillStyle = "#000";
-      for (let i = 0; i < 46; i++) { const a = R() * 6.283, r0 = b.s * (1.25 + R() * .5), r1 = Math.hypot(W, H), w = .004 + R() * .02; cx.beginPath(); cx.moveTo(b.x + Math.cos(a) * r0, b.y + Math.sin(a) * r0); cx.lineTo(b.x + Math.cos(a - w) * r1, b.y + Math.sin(a - w) * r1); cx.lineTo(b.x + Math.cos(a + w) * r1, b.y + Math.sin(a + w) * r1); cx.fill(); }
-    }
-    cx.restore();
-    if (t > 1.3) $("#frame").classList.add("in");
+    if (farN > 0) { cx.save(); cx.globalAlpha = .56; cx.drawImage(FAR, 0, 0, W, H); cx.restore(); }
+    if (midN > 0) { cx.save(); cx.globalAlpha = .72; cx.drawImage(MID, 0, 0, W, H); cx.restore(); }
+    if (t > 1.9 || calm) $("#frame").classList.add("in");
     if (openCount !== shownCount) { shownCount = openCount; $("#count").textContent = openCount === 1 ? "1 eye open" : `${openCount} eyes open`; }
     const say = openCount <= 1 ? "Nothing is here." : openCount < eyes.length ? "Something is here." : "All of them are here.";
     if (say !== shownState) { shownState = say; const el = $("#state"); el.style.opacity = 0; setTimeout(() => { el.textContent = say; el.style.opacity = 1; }, calm ? 0 : 1200); }
@@ -265,7 +382,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   }
 
   addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
-  cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if ((performance.now() - born) > 1500) snap = performance.now(); });
+  cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if ((performance.now() - born) > 2000) { snap = performance.now(); snapRot = (Math.random() - .5) * .5; } });
   let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (calm) frame(performance.now()); }, 150); });
   const title = document.title;
   document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "they are still looking" : title; });

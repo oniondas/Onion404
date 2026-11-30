@@ -8,13 +8,13 @@
 
 ## The idea
 
-A missing address goes black. Then one enormous eye snaps open, with a single inverted flash like an impact frame in an animation. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
+A missing address goes black. A thin red slit appears in the dark, holds, then tears open into one enormous eye while ink speed-lines draw outward and fade, staged like an anime reveal. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
 
 - **They watch.** Every eye follows your pointer or your touch. Pupils tighten when you come close. With no pointer, they stare at the address you got wrong.
 - **They keep arriving.** The corner counts the open eyes. The note beside it goes from "Nothing is here" to "Something is here" to "All of them are here".
 - **Each is drawn, not downloaded.** Iris fibres, broken rings, veins, lids and lashes are painted on a canvas in code. No images.
 - **Each missing address has its own dark.** The path seeds the layout, the eye colours and the universe number.
-- **Small things.** Click and the big eye flinches with another flash. Leave the tab and its title changes.
+- **Small things.** Click and the big eye flinches and its pupil snaps to a slit. Leave the tab and its title changes.
 
 ## Still a helpful 404
 
@@ -22,6 +22,7 @@ A missing address goes black. Then one enormous eye snaps open, with a single in
 - Plain words: "404. There is no page at /x."
 - The nearest page that still exists, found by matching the broken address against `sitemap.xml` (word overlap plus a Damerau-Levenshtein edit script), with the letters you got wrong underlined. And a Home link.
 - The eyes are one canvas, hidden from assistive tech. Everything a visitor needs is real text and real links, reachable by keyboard.
+- No flashing: nothing strobes or inverts the screen (photosensitivity safe).
 - `prefers-reduced-motion`: a single still frame, nothing moves.
 - No sound, no trackers, no cookies, no dependencies, no build step. One HTML file.
 - Works without JavaScript (plain links) and offline (a small service worker).
