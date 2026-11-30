@@ -10,7 +10,8 @@
 
 A missing address goes black. A thin red slit appears in the dark, holds, then tears open into one enormous eye while ink speed-lines draw outward and fade, staged like an anime reveal. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
 
-- **They watch.** Every eye follows your pointer or your touch. Pupils tighten when you come close. With no pointer, they stare at the address you got wrong.
+- **They watch, each in its own way.** One tracks you smoothly, one jumps in saccades, one lags heavily, one looks away and then snaps back to you, one darts. The eyes nearest your pointer stop all that, lock on, widen and tighten their pupils.
+- **There are more.** After the first wave, hidden eyes crack open in the dark, trembling, some sideways. Rest your pointer and one opens beside it. With no pointer, they stare at the address you got wrong.
 - **They keep arriving.** The corner counts the open eyes. The note beside it goes from "Nothing is here" to "Something is here" to "All of them are here".
 - **Each is drawn, not downloaded.** Iris fibres, broken rings, veins, lids and lashes are painted on a canvas in code. No images.
 - **Each missing address has its own dark.** The path seeds the layout, the eye colours and the universe number.

@@ -301,8 +301,22 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       const k = centres.indexOf(c), n = eyes.filter((e) => e.cl === k).length;
       eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 3 + k * (narrow ? 3.5 : 4.2) + n * (.35 + R() * .5) });
     }
+    // surprise eyes: hidden in the dark, they open later, one by one, or wherever the pointer rests
+    const late = narrow ? 5 : 9; let li = 0; tries = 0;
+    while (li < late && tries++ < 3000) {
+      const z = R() < .5 ? 0 : 1, s = (narrow ? 16 : 22) * [1.5, 1.05][z] * (.7 + R() * .7);
+      const x = W * (.03 + R() * .94), y = H * (.1 + R() * .8);
+      if (x > text.left - s * 1.4 && x < text.right + s * 1.4 && y > text.top - s && y < text.bottom + s) continue;
+      if (y < 56 + s || y > H - 56 - s || x < s * 1.2 || x > W - s * 1.4) continue;
+      if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
+      if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.3)) continue;
+      const side = R() < .22;                                                                      // a few open sideways
+      eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 19 + li * (5 + R() * 4) });
+      li++;
+    }
+    eyes.forEach((e) => { e.mode = e.big ? 0 : Math.floor(R() * 5); });                            // each eye looks its own way
     eyes.sort((a, b) => (b.z - a.z) || (a.big ? -1 : b.big ? 1 : 0));   // far first; the big eye leads the near ones
-    for (const e of eyes) Object.assign(e, { open: 0, slit: 0, lx: 0, ly: 0, dil: .6, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
+    for (const e of eyes) Object.assign(e, { open: 0, slit: 0, lx: 0, ly: 0, tx: 0, ty: 0, nx: 0, dil: .6, focus: 0, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
   }
 
   function frame(now) {
@@ -328,6 +342,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       let o;
       if (calm) o = 1;
       else if (e.big) { o = age < 0 ? 0 : age < .2 ? .06 * easeOut(age / .2) : .06 + .94 * backOut((age - .2) / .6); e.slit = smooth((t - .35) / .45); }   // slit, hold, then tear open
+      else if (e.late) o = age < 0 ? 0 : age < 1.8 ? .1 * smooth(age / .6) + .05 * Math.sin(age * 9) * (1 - age / 1.8) : .1 + .9 * smooth((age - 1.8) / 1.4);   // a crack that trembles, then slowly opens
       else o = age < 0 ? 0 : age < .5 ? .16 * clamp(age / .3) : age < 1.3 ? .16 : .16 + .84 * backOut((age - 1.3) / .4);   // small ones peek first
       if (!calm && age > e.blink) { const b = (age - e.blink) / .16; if (b < 1) o *= Math.abs(1 - 2 * b); else e.blink = age + 2 + Math.random() * 7; }
       if (!calm && sn >= 0 && sn < 1 && age > 1) {                                                // a click: the lids flinch, then stare wider
@@ -340,9 +355,19 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       let lx = (dx * c - dy * s) / (e.s * 2.4) * e.flip, ly = (dx * s + dy * c) / (e.s * 2.4);
       const d = Math.hypot(lx, ly); if (d > 1) { lx /= d; ly /= d; }
       const jit = calm ? 0 : Math.sin(t * 13 + e.ph) * .01;
-      e.lx += (lx + jit - e.lx) * .16; e.ly += (ly - e.ly) * .16;
       const near = clamp(1 - Math.hypot(dx, dy) / (Math.min(W, H) * .7));
-      const snapping = !calm && sn >= 0 && sn < 1.1, want = snapping ? 0 : .7 - .55 * near;
+      const f = ptr.on && !calm ? clamp(1 - (Math.hypot(dx, dy) - e.s * 1.5) / (e.s * 4 + 140)) : 0;   // the ones nearest the pointer lock on
+      e.focus += (f - e.focus) * .08;
+      let gx = lx, gy = ly, k = .16;
+      if (!calm && e.focus < .5) {
+        if (e.mode === 1) { if (t > e.nx) { e.tx = lx; e.ty = ly; e.nx = t + .25 + Math.random() * .6; } gx = e.tx; gy = e.ty; k = .55; }              // saccades: jumps, holds
+        else if (e.mode === 2) k = .025;                                                                                                         // lags behind, heavy
+        else if (e.mode === 3) { const look = ((t + e.ph) % 7) < 1.6; if (!look) { gx = -lx * .7; gy = .5 - ly * .3; } k = look ? .5 : .06; }   // looks away, then snaps to you
+        else if (e.mode === 4) { if (t > e.nx) { const a = Math.random() * 6.283, r = Math.random(); e.tx = Math.cos(a) * r; e.ty = Math.sin(a) * r * .7; e.nx = t + .12 + Math.random() * .4; } gx = e.tx; gy = e.ty; k = .6; }   // darting
+      } else if (e.focus >= .5) k = .3;
+      e.lx += (gx + jit - e.lx) * k; e.ly += (gy - e.ly) * k;
+      if (!calm && e.focus > .05 && age > 1.6) o = Math.min(1.1, o * (1 + .1 * e.focus));                    // and stare wider
+      const snapping = !calm && sn >= 0 && sn < 1.1, want = snapping ? 0 : Math.max(.06, .7 - .55 * near - .45 * e.focus);
       e.dil += (want - e.dil) * (snapping ? .45 : .1);                                            // the pupil snaps narrow, eases back
       if (e.z === 2) { farN++; drawEye(e, t, fx); }
       else if (e.z === 1) { if (!midN++ && farN > 0) { cx.save(); cx.globalAlpha = .56; cx.drawImage(FAR, 0, 0, W, H); cx.restore(); farN = -1; } drawEye(e, t, mx); }
@@ -356,7 +381,13 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     if (midN > 0) { cx.save(); cx.globalAlpha = .72; cx.drawImage(MID, 0, 0, W, H); cx.restore(); }
     if (t > 1.9 || calm) $("#frame").classList.add("in");
     if (openCount !== shownCount) { shownCount = openCount; $("#count").textContent = openCount === 1 ? "1 eye open" : `${openCount} eyes open`; }
-    const say = openCount <= 1 ? "Nothing is here." : openCount < eyes.length ? "Something is here." : "All of them are here.";
+    if (!calm && ptr.on && now - ptr.moved > 2200 && now - lastCall > 3500) {                     // rest the pointer and one opens beside it
+      lastCall = now; let best = null, bd = 1e9;
+      for (const e of eyes) if (e.late && t - e.at < 0) { const d = Math.hypot(e.x - ptr.x, e.y - ptr.y); if (d < bd) { bd = d; best = e; } }
+      if (best) best.at = t + .2;
+    }
+    const first = eyes.filter((e) => !e.late).length;
+    const say = openCount <= 1 ? "Nothing is here." : openCount < first ? "Something is here." : openCount <= first ? "All of them are here." : "There were more.";
     if (say !== shownState) { shownState = say; const el = $("#state"); el.style.opacity = 0; setTimeout(() => { el.textContent = say; el.style.opacity = 1; }, calm ? 0 : 1200); }
     if (!calm) requestAnimationFrame(frame);
   }
@@ -381,7 +412,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     if (calm) frame(performance.now());
   }
 
-  addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+  let lastCall = 0; addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.moved = performance.now(); }, { passive: true });
   cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if ((performance.now() - born) > 2000) { snap = performance.now(); snapRot = (Math.random() - .5) * .5; } });
   let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (calm) frame(performance.now()); }, 150); });
   const title = document.title;
