@@ -33,7 +33,7 @@ a:hover { text-decoration-thickness: 2px; }
 .frame {
   position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto;
   padding-block: 22px; padding-left: max(16px, env(safe-area-inset-left, 0px), 5vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 5vw);
-  pointer-events: none; opacity: 0; transition: opacity .5s;
+  pointer-events: none; opacity: 0; transition: opacity .3s;
 }
 .frame.in { opacity: 1; }
 .frame a, .frame input, .frame button, .frame form { pointer-events: auto; }
@@ -176,9 +176,17 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   }
   const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; };
 
+  function goo(x) { if (x <= 0) return 0; if (x >= 1) return 1; return 1 + .55 * Math.pow(2, -9 * x) * Math.sin((x * 9 - .75) * 2.094); }   // springy, liquid overshoot
   function drawEye(e, t, g) {
     const o = e.open, sl = e.slit || 0;
-    g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.s * e.flip, e.s);
+    const wb = e.wob || 0, bb = e.bub || 0;
+    g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.s * e.flip * (1 + wb), e.s * (1 - wb * .75));
+    if (bb > .01) {                                                                               // a wet red bubble that the eye stretches out of
+      const rx = .95 * bb * (1 + .5 * Math.min(1, o)), ry = .5 * bb * (1 - .5 * Math.min(1, o));
+      const bg = g.createRadialGradient(-.25 * rx, -.35 * ry, .02, 0, 0, Math.max(rx, ry)); bg.addColorStop(0, `rgba(150,14,34,${.95 * bb})`); bg.addColorStop(.7, `rgba(70,4,14,${.9 * bb})`); bg.addColorStop(1, `rgba(20,0,4,${.6 * bb})`);
+      g.fillStyle = bg; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.283); g.fill();
+      g.fillStyle = `rgba(255,236,230,${.55 * bb})`; g.beginPath(); g.ellipse(-.38 * rx, -.42 * ry, .16 * rx, .09 * ry, -.4, 0, 6.283); g.fill();
+    }
     if (o <= 0) {                                                                                 // the red slit, before it opens
       if (sl > 0) {
         const a = [lerp(0, IN[0], sl), lerp(-.035, IN[1], sl)], b = [lerp(0, OUT[0], sl), lerp(-.035, OUT[1], sl)];
@@ -267,7 +275,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     const text = TXT = $(".lost").getBoundingClientRect();
     // the big eye crops off the right edge, for scale
     const bs = narrow ? W * .46 : Math.min(W * .3, H * .5);
-    const big = { x: narrow ? W * .6 : W * .74, y: narrow ? H * .25 : H * .4, s: bs, rot: -.05, flip: 1, hue: 352, at: 1.25, big: true, z: 0 };
+    const big = { x: narrow ? W * .6 : W * .74, y: narrow ? H * .25 : H * .4, s: bs, rot: -.05, flip: 1, hue: 352, at: .22, big: true, z: 0 };
     big.lines = [];
     for (let i = 0; i < 34; i++) {
       const a = R() * 6.283, ln = { a, r0: 1.05 + R() * .3, len: .3 + R() * R() * 1.1, w: .6 + R() * 2.2, red: R() < .4 };
@@ -299,7 +307,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
       if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.2)) continue;
       const k = centres.indexOf(c), n = eyes.filter((e) => e.cl === k).length;
-      eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 3 + k * (narrow ? 3.5 : 4.2) + n * (.35 + R() * .5) });
+      eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: .75 + k * (narrow ? .9 : 1.1) + n * (.1 + R() * .22) });
     }
     // surprise eyes: hidden in the dark, they open later, one by one, or wherever the pointer rests
     const late = narrow ? 5 : 9; let li = 0; tries = 0;
@@ -311,7 +319,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
       if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.3)) continue;
       const side = R() < .22;                                                                      // a few open sideways
-      eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 19 + li * (5 + R() * 4) });
+      eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 7 + li * (2.5 + R() * 2.5) });
       li++;
     }
     eyes.forEach((e) => { e.mode = e.big ? 0 : Math.floor(R() * 5); });                            // each eye looks its own way
@@ -332,7 +340,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       if (ga > 0) { const rg = cx.createRadialGradient(big.x, big.y, big.s * .2, big.x, big.y, big.s * 2.2); rg.addColorStop(0, `rgba(140,8,24,${ga})`); rg.addColorStop(1, "rgba(140,8,24,0)"); cx.fillStyle = rg; cx.fillRect(0, 0, W, H); }
       if (!calm) {
         const age = t - big.at;
-        if (age > .15 && age < 1.6) streaks(big, (age - .15) / .45, 1 - smooth((age - .55) / 1.05), 0);
+        if (age > .1 && age < 1.4) streaks(big, (age - .1) / .35, 1 - smooth((age - .45) / .95), 0);
         if (sn >= 0 && sn < 1.3) streaks(big, sn / .4, 1 - smooth((sn - .35) / .95), snapRot);
       }
     }
@@ -341,14 +349,17 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       const age = t - e.at;
       let o;
       if (calm) o = 1;
-      else if (e.big) { o = age < 0 ? 0 : age < .2 ? .06 * easeOut(age / .2) : .06 + .94 * backOut((age - .2) / .6); e.slit = smooth((t - .35) / .45); }   // slit, hold, then tear open
-      else if (e.late) o = age < 0 ? 0 : age < 1.8 ? .1 * smooth(age / .6) + .05 * Math.sin(age * 9) * (1 - age / 1.8) : .1 + .9 * smooth((age - 1.8) / 1.4);   // a crack that trembles, then slowly opens
-      else o = age < 0 ? 0 : age < .5 ? .16 * clamp(age / .3) : age < 1.3 ? .16 : .16 + .84 * backOut((age - 1.3) / .4);   // small ones peek first
+      else if (e.big) { o = age < 0 ? 0 : age < .08 ? .06 * easeOut(age / .08) : .06 + .94 * goo((age - .08) / .7); e.slit = smooth((t - .04) / .16); }   // slit, hold, then tear open
+      else if (e.late) o = age < 0 ? 0 : age < .7 ? .1 * smooth(age / .25) + .05 * Math.sin(age * 14) * (1 - age / .7) : .1 + .9 * goo((age - .7) / .6);   // a crack that trembles, then slowly opens
+      else o = age < 0 ? 0 : age < .12 ? .16 * clamp(age / .08) : age < .3 ? .16 : .16 + .84 * goo((age - .3) / .5);   // small ones peek first
       if (!calm && age > e.blink) { const b = (age - e.blink) / .16; if (b < 1) o *= Math.abs(1 - 2 * b); else e.blink = age + 2 + Math.random() * 7; }
       if (!calm && sn >= 0 && sn < 1 && age > 1) {                                                // a click: the lids flinch, then stare wider
         const fl = .32 * Math.exp(-Math.pow((sn - .09) / .07, 2)), wide = .14 * smooth((sn - .15) / .2) * (1 - smooth((sn - .5) / .5));
         o = Math.max(o, .3) * (1 - fl + wide);
       }
+      const ga = e.big ? age - .08 : e.late ? age - .7 : age - .3, gd = e.big ? 1.1 : .8;           // liquid: a bubble swells, then stretches into an eye and wobbles
+      e.bub = calm ? 0 : smooth((age + .22) / .22) * (1 - smooth((ga + .02) / .3));
+      e.wob = calm || ga < 0 || ga > gd ? 0 : .34 * Math.sin(ga / gd * Math.PI * 3.2) * Math.pow(1 - ga / gd, 2);
       e.open = o; if (o > .5) openCount++;
       const px = ptr.on ? ptr.x : W * .3, py = ptr.on ? ptr.y : H * .75;                      // with no pointer, they read the address with you
       const c = Math.cos(-e.rot), s = Math.sin(-e.rot), dx = px - e.x, dy = py - e.y;
@@ -379,7 +390,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     }
     if (farN > 0) { cx.save(); cx.globalAlpha = .56; cx.drawImage(FAR, 0, 0, W, H); cx.restore(); }
     if (midN > 0) { cx.save(); cx.globalAlpha = .72; cx.drawImage(MID, 0, 0, W, H); cx.restore(); }
-    if (t > 1.9 || calm) $("#frame").classList.add("in");
+    if (t > .45 || calm) $("#frame").classList.add("in");
     if (openCount !== shownCount) { shownCount = openCount; $("#count").textContent = openCount === 1 ? "1 eye open" : `${openCount} eyes open`; }
     if (!calm && ptr.on && now - ptr.moved > 2200 && now - lastCall > 3500) {                     // rest the pointer and one opens beside it
       lastCall = now; let best = null, bd = 1e9;

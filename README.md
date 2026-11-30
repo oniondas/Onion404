@@ -8,7 +8,7 @@
 
 ## The idea
 
-A missing address goes black. A thin red slit appears in the dark, holds, then tears open into one enormous eye while ink speed-lines draw outward and fade, staged like an anime reveal. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
+A missing address goes black. A thin red slit appears in the dark, holds, then bubbles up and stretches open like liquid into one enormous eye while ink speed-lines draw outward and fade, staged like an anime reveal. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
 
 - **They watch, each in its own way.** One tracks you smoothly, one jumps in saccades, one lags heavily, one looks away and then snaps back to you, one darts. The eyes nearest your pointer stop all that, lock on, widen and tighten their pupils.
 - **There are more.** After the first wave, hidden eyes crack open in the dark, trembling, some sideways. Rest your pointer and one opens beside it. With no pointer, they stare at the address you got wrong.
