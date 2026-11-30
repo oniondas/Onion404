@@ -2,9 +2,9 @@
 
 **A 404 page where the dark opens its eyes.** Built for the [404 Hackathon by haX.baby](https://hax.baby/hack404).
 
-- Live site: https://oniondas.github.io/onion404/
-- A broken link: https://oniondas.github.io/onion404/this-does-not-exist
-- Others: [/departurs](https://oniondas.github.io/onion404/departurs) (typo), [/blog/umbrellas](https://oniondas.github.io/onion404/blog/umbrellas) (moved)
+- Live site: https://oniondas.github.io/Onion404/
+- A broken link: https://oniondas.github.io/Onion404/this-does-not-exist
+- Others: [/departurs](https://oniondas.github.io/Onion404/departurs) (typo), [/blog/umbrellas](https://oniondas.github.io/Onion404/blog/umbrellas) (moved)
 
 ## The idea
 
@@ -28,12 +28,12 @@ A missing address goes black. Then one enormous eye snaps open, with a single in
 
 ## Run it locally
 
-The site expects to live under `/onion404/`, as on GitHub Pages:
+The site expects to live under `/Onion404/`, as on GitHub Pages:
 
 ```sh
-mkdir -p /tmp/site && ln -s "$PWD" /tmp/site/onion404
+mkdir -p /tmp/site && ln -s "$PWD" /tmp/site/Onion404
 cd /tmp/site && python3 -m http.server 8000
-# open http://localhost:8000/onion404/404.html
+# open http://localhost:8000/Onion404/404.html
 ```
 
 ## Files
