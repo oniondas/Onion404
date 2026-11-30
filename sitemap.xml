@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://YOUR-SITE.example/</loc></url>
-  <url><loc>https://YOUR-SITE.example/arrivals/</loc></url>
-  <url><loc>https://YOUR-SITE.example/departures/</loc></url>
-  <url><loc>https://YOUR-SITE.example/lost-property/</loc></url>
-  <url><loc>https://YOUR-SITE.example/lost-property/umbrellas-1931/</loc></url>
-  <url><loc>https://YOUR-SITE.example/about/</loc></url>
+  <url><loc>https://onion404.vercel.app/</loc></url>
+  <url><loc>https://onion404.vercel.app/arrivals/</loc></url>
+  <url><loc>https://onion404.vercel.app/departures/</loc></url>
+  <url><loc>https://onion404.vercel.app/lost-property/</loc></url>
+  <url><loc>https://onion404.vercel.app/lost-property/umbrellas-1931/</loc></url>
+  <url><loc>https://onion404.vercel.app/about/</loc></url>
 </urlset>

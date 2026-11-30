@@ -2,8 +2,8 @@
 
 **A 404 page where the dark opens its eyes.** Built for the [404 Hackathon by haX.baby](https://hax.baby/hack404).
 
-- Live site: https://YOUR-SITE (set after deploy)
-- A broken link: https://YOUR-SITE/this-does-not-exist
+- Live site: https://onion404.vercel.app/
+- A broken link: https://onion404.vercel.app/this-does-not-exist
 
 ## The idea
 
