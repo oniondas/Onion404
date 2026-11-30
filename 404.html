@@ -209,7 +209,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
 
   function frame(now) {
     const t = (now - born) / 1000, sn = (now - snap) / 1000;
-    const flash = !calm && ((t > 1.14 && t < 1.26) || (sn >= 0 && sn < .1));
+    const flash = false; // no inverted frame or shake: photosensitivity
     cx.save();
     if (flash) cx.translate((Math.random() - .5) * 14, (Math.random() - .5) * 14);
     cx.fillStyle = "#050305"; cx.fillRect(-20, -20, W + 40, H + 40);
