@@ -3,65 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="There is no page at this address. Something else is here instead.">
-<meta name="theme-color" content="#04050a">
+<meta name="description" content="There is no page at this address. Something else is here, and it has noticed you.">
+<meta name="theme-color" content="#050305">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/onion404/assets/icon.svg" type="image/svg+xml">
-<title>Field 404</title>
+<title>404 · Lidless</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;800&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
-/* Layout: the sky is the page. A few quiet lines of type sit low on the left; everything else is stars and what bends them. */
+/* Layout: black. One huge eye opens centre-right; smaller ones open in the dark around it. Type sits low on the left. */
 :root {
-  --night: #04050a;
-  --star: #f1efe8;
-  --ink: #d9d5ca;
-  --faint: #8d8a84;
-  --rule: #2a2c35;
-  --serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --night: #050305;
+  --white: #f6f1ea;
+  --ink: #ddd5cd;
+  --faint: #8f8580;
+  --blood: #d2122c;
+  --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { background: var(--night); color: var(--ink); font: 17px/1.5 var(--serif); overflow: hidden; }
-a { color: var(--star); text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--faint); }
-a:hover { text-decoration-color: var(--star); }
-:focus-visible { outline: 1px solid var(--star); outline-offset: 5px; }
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body { background: var(--night); color: var(--ink); font: 17px/1.55 var(--mincho); overflow: hidden; }
+a { color: var(--white); text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--blood); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--white); outline-offset: 5px; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
 .frame {
   position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto;
   padding-block: 22px; padding-left: max(16px, env(safe-area-inset-left, 0px), 5vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 5vw);
-  pointer-events: none;
+  pointer-events: none; opacity: 0; transition: opacity .5s;
 }
+.frame.in { opacity: 1; }
 .frame a, .frame input, .frame button, .frame form { pointer-events: auto; }
-.plate { display: flex; justify-content: space-between; gap: 16px; font: 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
-.lost { align-self: end; padding-bottom: 6vh; max-width: 100%; min-width: 0; }
-h1 { margin: 0 0 18px; font: 400 clamp(44px, 9.5vw, 132px)/1 var(--serif); letter-spacing: -.015em; color: var(--star); white-space: nowrap; }
-h1 span { display: inline-block; will-change: transform; }
-.say { margin: 0; font-size: clamp(18px, 2vw, 22px); }
-.say i { color: var(--faint); }
-.near { margin: 6px 0 0; font-size: clamp(18px, 2vw, 22px); }
-.near ins { text-decoration: none; border-bottom: 1px solid var(--star); }
-.foot { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; font: 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.plate, .foot { font: 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
+.plate { display: flex; justify-content: space-between; gap: 16px; }
+.lost { align-self: end; padding-bottom: 5vh; min-width: 0; text-shadow: 0 0 18px #050305, 0 0 6px #050305; }
+h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56)), 112px)/1 var(--mincho); letter-spacing: -.02em; color: var(--white); overflow-wrap: anywhere; }
+.say, .near { max-width: 46ch; margin: 0; font-size: clamp(17px, 1.9vw, 21px); }
+.say b { color: var(--blood); font-weight: 800; }
+.near { margin-top: 4px; }
+.near ins { text-decoration: none; color: var(--blood); font-weight: 800; }
+.foot { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
 .foot a { font: inherit; letter-spacing: inherit; }
-#state { transition: opacity 2.5s; }
+#state { transition: opacity 1.5s; }
 .try { display: flex; gap: 8px; align-items: baseline; }
 .try[hidden] { display: none; }
-.try input { width: 16ch; background: none; border: 0; border-bottom: 1px solid var(--rule); color: var(--ink); font: 11px var(--mono); letter-spacing: .08em; padding: 4px 0; text-transform: none; }
+.try input { width: 16ch; background: none; border: 0; border-bottom: 1px solid #3a2c2e; color: var(--ink); font: 11px var(--mono); letter-spacing: .08em; padding: 4px 0; }
 .try button { background: none; border: 0; color: var(--faint); font: inherit; letter-spacing: inherit; text-transform: uppercase; cursor: pointer; padding: 4px 0; }
-@media (max-width: 600px) { .lost { padding-bottom: 4vh; } .plate span:last-child { text-align: right; } }
+@media (max-width: 700px) { h1 { font-size: clamp(30px, calc(84vw / (var(--len, 10) * .56)), 84px); } }
 </style>
 </head>
 <body>
 
 <canvas id="sky" aria-hidden="true"></canvas>
-<div class="frame">
-  <header class="plate"><span id="field">Field 404</span><span><span id="count">0</span> stars</span></header>
+<div class="frame" id="frame">
+  <header class="plate"><span id="field">404</span><span id="count">0 eyes open</span></header>
   <main class="lost">
-    <h1 id="path" aria-label="this address"></h1>
-    <p class="say"><i>404.</i> There is no page at this address. Not in this universe.</p>
+    <h1 id="path">this address</h1>
+    <p class="say"><b>404.</b> There is no page at this address.</p>
     <p class="near" id="near"></p>
     <noscript><p class="near">Pages that do exist: <a href="/onion404/">home</a>, <a href="/onion404/arrivals/">arrivals</a>, <a href="/onion404/departures/">departures</a>, <a href="/onion404/lost-property/">lost property</a>.</p></noscript>
   </main>
@@ -114,90 +115,132 @@ h1 span { display: inline-block; will-change: transform; }
   }
   const nearest = (miss) => LIVE.map((p) => ({ p, s: score(miss, p) })).filter((r) => r.s >= .45 && r.p !== norm(miss)).sort((a, b) => b.s - a.s)[0];
 
-  // ── the sky ──
+  // ── the eyes ──
   const cv = $("#sky"), cx = cv.getContext("2d");
-  let W = 0, H = 0, stars = [], alive = 0, letters = [];
-  const lens = { x: 0, y: 0, E: 0 }, ptr = { x: 0, y: 0, on: false };
-  let born = performance.now(), last = born, nextDeath = 9, seed = 404, shownState = "Nothing is here.";
+  let W = 0, H = 0, eyes = [], born = performance.now(), snap = -9, seed = 404, shownState = "", shownCount = -1;
+  const ptr = { x: 0, y: 0, on: false };
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const backOut = (t) => { t = clamp(t); const c = 2.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
-  function sow() {
-    const R = rng(seed);
-    const n = Math.min(14000, Math.round(W * H / 105));
-    stars = [];
-    while (stars.length < n) {
-      const x = -.2 + R() * 1.4, y = -.2 + R() * 1.4;
-      const band = Math.exp(-Math.pow((y - (.95 - .75 * x)) / .17, 2));   // a faint river of stars across the field
-      if (R() > .3 + .7 * band) continue;
-      const m = Math.pow(R(), 9), t = R();
-      stars.push({ x, y, sz: .5 + m * 2.6 + R() * .55, a: .16 + R() * .5 + m * .6, c: t < .1 ? "#ffd2a6" : t < .24 ? "#bfd4ff" : "#f1efe8", tw: .4 + R() * 1.6, ph: R() * 6.28, dead: 0 });
+  // one iris, painted once: fibres, rings, a ragged collarette. Everything else is drawn live.
+  function paintIris(hue) {
+    const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
+    const g = c.getContext("2d"), R = rng(hue * 31 + 7), m = S / 2;
+    const col = (l, a = 1) => `hsla(${hue}, 92%, ${l}%, ${a})`;
+    const bg = g.createRadialGradient(m, m, m * .12, m, m, m);
+    bg.addColorStop(0, col(62)); bg.addColorStop(.38, col(46)); bg.addColorStop(.8, col(26)); bg.addColorStop(1, col(8));
+    g.fillStyle = bg; g.beginPath(); g.arc(m, m, m, 0, 7); g.fill();
+    for (let i = 0; i < 520; i++) {                       // fibres
+      const a = R() * 6.283, r0 = m * (.2 + R() * .2), r1 = m * (.55 + R() * .43), w = a + (R() - .5) * .05;
+      g.strokeStyle = R() < .5 ? col(72, .1 + R() * .25) : col(6, .12 + R() * .3); g.lineWidth = .6 + R() * 2;
+      g.beginPath(); g.moveTo(m + Math.cos(a) * r0, m + Math.sin(a) * r0); g.quadraticCurveTo(m + Math.cos(w) * (r0 + r1) / 2, m + Math.sin(w) * (r0 + r1) / 2, m + Math.cos(a) * r1, m + Math.sin(a) * r1); g.stroke();
     }
-    alive = stars.filter((s) => s.x > 0 && s.x < 1 && s.y > 0 && s.y < 1).length;
-    $("#count").textContent = alive.toLocaleString("en-US");
+    for (const [rr, lw, al] of [[.56, 5, .75], [.74, 2.5, .6], [.9, 9, .8]]) {   // rings, each one broken
+      g.strokeStyle = `rgba(8,0,3,${al})`; g.lineWidth = lw;
+      const gaps = 3 + Math.floor(R() * 3), off = R() * 6.283;
+      for (let k = 0; k < gaps; k++) { g.beginPath(); g.arc(m, m, m * rr, off + k * 6.283 / gaps + .12, off + (k + 1) * 6.283 / gaps - .12); g.stroke(); }
+    }
+    g.fillStyle = `rgba(8,0,3,.85)`;                        // marks between the rings
+    for (let k = 0; k < 6; k++) { const a = k * 6.283 / 6 + .3; g.save(); g.translate(m + Math.cos(a) * m * .65, m + Math.sin(a) * m * .65); g.rotate(a); g.beginPath(); g.moveTo(-m * .07, 0); g.quadraticCurveTo(0, -m * .035, m * .07, 0); g.quadraticCurveTo(0, m * .035, -m * .07, 0); g.fill(); g.restore(); }
+    g.beginPath();                                          // collarette
+    for (let i = 0; i <= 90; i++) { const a = i / 90 * 6.283, r = m * (.3 + (i % 2) * .05 + R() * .03); g[i ? "lineTo" : "moveTo"](m + Math.cos(a) * r, m + Math.sin(a) * r); }
+    g.closePath(); g.fillStyle = `hsla(${hue + 28}, 100%, 62%, .5)`; g.fill();
+    g.strokeStyle = "rgba(6,0,2,.95)"; g.lineWidth = m * .09; g.beginPath(); g.arc(m, m, m * .955, 0, 7); g.stroke();   // limbal ring
+    return c;
   }
-  function measure() {
+  const IRIS = {};
+  const iris = (h) => IRIS[h] || (IRIS[h] = paintIris(h));
+
+  const IN = [-1, .1], OUT = [1, -.17];
+  function lids(o) {
+    const P = (t) => [lerp(IN[0], OUT[0], t), lerp(IN[1], OUT[1], t)], mix = (a, b) => [lerp(a[0], b[0], o), lerp(a[1], b[1], o)];
+    return { u1: mix(P(.3), [-.55, -.72]), u2: mix(P(.7), [.42, -.86]), l1: mix(P(.7), [.52, .46]), l2: mix(P(.3), [-.42, .56]) };
+  }
+  function drawEye(e, t) {
+    const o = e.open; if (o <= 0) return;
+    const L = lids(clamp(o, 0, 1.25));
+    cx.save(); cx.translate(e.x, e.y); cx.rotate(e.rot); cx.scale(e.s * e.flip, e.s);
+    // the flesh it opens in
+    const fg = cx.createRadialGradient(0, 0, .2, 0, 0, 1.7); fg.addColorStop(0, `rgba(70,6,16,${.5 * Math.min(1, o)})`); fg.addColorStop(1, "rgba(70,6,16,0)");
+    cx.fillStyle = fg; cx.fillRect(-1.8, -1.8, 3.6, 3.6);
+    const upper = () => { cx.moveTo(IN[0], IN[1]); cx.bezierCurveTo(L.u1[0], L.u1[1], L.u2[0], L.u2[1], OUT[0], OUT[1]); };
+    cx.save();
+    cx.beginPath(); upper(); cx.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); cx.closePath(); cx.clip();
+    const sc = cx.createRadialGradient(0, -.1, .1, 0, -.1, 1.1); sc.addColorStop(0, "#f7f1e8"); sc.addColorStop(.7, "#e3cfc6"); sc.addColorStop(1, "#b0625e");
+    cx.fillStyle = sc; cx.fillRect(-1.1, -1, 2.2, 2);
+    cx.strokeStyle = "rgba(170,20,34,.6)"; cx.lineWidth = .012;
+    for (const v of e.veins) { cx.beginPath(); v.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); }
+    const ix = e.lx * .3, iy = -.13 + e.ly * .17, R = .6;
+    cx.drawImage(iris(e.hue), ix - R, iy - R, R * 2, R * 2);
+    cx.fillStyle = "#020001"; cx.beginPath(); cx.ellipse(ix, iy, R * (.07 + .3 * e.dil), R * .6, 0, 0, 7); cx.fill();       // slit pupil
+    cx.strokeStyle = "rgba(48,0,12,.55)"; cx.lineWidth = .34; cx.beginPath(); upper(); cx.stroke();                            // hard shadow under the lid
+    cx.fillStyle = "rgba(255,255,255,.95)"; cx.beginPath(); cx.ellipse(ix - R * .36, iy - R * .34, R * .2, R * .12, -.5, 0, 7); cx.fill();
+    cx.beginPath(); cx.arc(ix + R * .34, iy + R * .36, R * .055, 0, 7); cx.fill();
+    cx.restore();
+    // ink
+    cx.strokeStyle = "#020001"; cx.lineCap = "round"; cx.lineJoin = "round";
+    cx.lineWidth = .1; cx.beginPath(); upper(); cx.stroke();
+    cx.fillStyle = "#020001"; cx.beginPath(); cx.moveTo(.62, -.5 * o - .02); cx.quadraticCurveTo(1.02, -.3, 1.3, -.42 - .1 * o); cx.quadraticCurveTo(1.08, -.14, OUT[0], OUT[1] + .02); cx.closePath(); cx.fill();   // the wing
+    cx.lineWidth = .035; cx.beginPath(); cx.moveTo(OUT[0], OUT[1]); cx.bezierCurveTo(L.l1[0], L.l1[1], L.l2[0], L.l2[1], IN[0], IN[1]); cx.stroke();
+    cx.strokeStyle = `rgba(120,14,30,${.8 * Math.min(1, o)})`; cx.lineWidth = .022;
+    cx.beginPath(); cx.moveTo(-.82, -.3 - .2 * o); cx.bezierCurveTo(-.4, -.86 - .1 * o, .4, -1 - .1 * o, .95, -.52 - .1 * o); cx.stroke();     // crease
+    cx.beginPath(); cx.moveTo(-.6, .5 * o + .1); cx.quadraticCurveTo(0, .72 * o + .1, .6, .46 * o + .06); cx.stroke();                          // under-eye
+    cx.restore();
+  }
+
+  function layout() {
     const dpr = Math.min(2, devicePixelRatio || 1);
     W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sow();
-    letters = [...document.querySelectorAll("#path span")].map((el) => { el.style.transform = ""; const b = el.getBoundingClientRect(); return { el, x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+    const R = rng(seed), narrow = W < 700;
+    const veins = () => Array.from({ length: 9 }, (_, i) => { const Lf = i % 2 === 0; const pts = [[Lf ? -1 : 1, (R() - .5) * .3]]; for (let k = 0; k < 4; k++) { const [x, y] = pts[pts.length - 1]; pts.push([x + (Lf ? 1 : -1) * (.08 + R() * .1), y + (R() - .5) * .22]); } return pts; });
+    const big = { x: narrow ? W * .5 : W * .66, y: narrow ? H * .27 : H * .4, s: narrow ? W * .4 : Math.min(W * .25, H * .4), rot: -.04, flip: 1, hue: 352, at: 1.1, big: true };
+    const text = $(".lost").getBoundingClientRect();
+    eyes = [big];
+    let tries = 0;
+    while (eyes.length < (narrow ? 9 : 15) && tries++ < 600) {
+      const s = (narrow ? 22 : 30) + Math.pow(R(), 1.8) * (narrow ? 44 : 78), x = R() * W, y = R() * H;
+      if (x > text.left - s * 1.4 && x < text.right + s * 1.4 && y > text.top - s && y < text.bottom + s) continue;
+      if (y < 60 + s || y > H - 60 - s) continue;
+      if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.25)) continue;
+      eyes.push({ x, y, s, rot: (R() - .5) * 1.5, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 2.8 + eyes.length * (1.1 + R() * 1.6) });
+    }
+    for (const e of eyes) Object.assign(e, { open: 0, lx: 0, ly: 0, dil: .6, veins: veins(), blink: 3 + R() * 6, ph: R() * 9 });
   }
 
   function frame(now) {
-    const t = (now - born) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
-    // it grows the longer you stay, and it drifts toward wherever you are
-    const base = Math.min(W, H) * .1;
-    lens.E = base * (1 + 1.9 * (1 - Math.exp(-t / 75)));
-    const tx = ptr.on ? ptr.x : W * (.66 + .16 * Math.sin(t * .05)), ty = ptr.on ? ptr.y : H * (.36 + .16 * Math.cos(t * .037));
-    if (!calm) { lens.x += (tx - lens.x) * Math.min(1, dt * .32); lens.y += (ty - lens.y) * Math.min(1, dt * .32); }
-    const E = lens.E, E2 = 4 * E * E;
-
-    cx.fillStyle = "#04050a"; cx.fillRect(0, 0, W, H);
-    // the river of stars has a faint glow of its own, so there is something for it to block
-    const g = cx.createLinearGradient(W * .35, H * .2, W * .35 + H * .5, H * .2 + W * .55);
-    g.addColorStop(0, "rgba(70,84,130,0)"); g.addColorStop(.5, "rgba(86,96,140,.16)"); g.addColorStop(1, "rgba(70,84,130,0)");
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    const sh = cx.createRadialGradient(lens.x, lens.y, E * .55, lens.x, lens.y, E * 1.02);
-    sh.addColorStop(0, "rgba(2,2,5,.97)"); sh.addColorStop(.8, "rgba(2,2,5,.9)"); sh.addColorStop(1, "rgba(2,2,5,0)");
-    cx.fillStyle = sh; cx.beginPath(); cx.arc(lens.x, lens.y, E * 1.02, 0, 6.3); cx.fill();
-    if (cx.createConicGradient) {                                          // the thinnest rim of light, brighter on one side
-      const cg = cx.createConicGradient(t * .03, lens.x, lens.y);
-      cg.addColorStop(0, "rgba(241,239,232,.34)"); cg.addColorStop(.3, "rgba(241,239,232,.05)"); cg.addColorStop(.62, "rgba(200,214,255,.16)"); cg.addColorStop(1, "rgba(241,239,232,.34)");
-      cx.strokeStyle = cg; cx.lineWidth = 1; cx.beginPath(); cx.arc(lens.x, lens.y, E, 0, 6.3); cx.stroke();
-      cx.globalAlpha = .28; cx.lineWidth = Math.max(3, E * .05); cx.beginPath(); cx.arc(lens.x, lens.y, E * 1.02, 0, 6.3); cx.stroke(); cx.globalAlpha = 1;
+    const t = (now - born) / 1000, sn = (now - snap) / 1000;
+    const flash = !calm && ((t > 1.14 && t < 1.26) || (sn >= 0 && sn < .1));
+    cx.save();
+    if (flash) cx.translate((Math.random() - .5) * 14, (Math.random() - .5) * 14);
+    cx.fillStyle = "#050305"; cx.fillRect(-20, -20, W + 40, H + 40);
+    let openCount = 0;
+    for (const e of eyes) {
+      const age = t - e.at;
+      let o = calm ? 1 : age < 0 ? 0 : e.big ? backOut(age / .45) : age < .5 ? .16 * clamp(age / .3) : age < 1.3 ? .16 : .16 + .84 * backOut((age - 1.3) / .4);   // small ones peek first
+      if (!calm && age > e.blink) { const b = (age - e.blink) / .16; if (b < 1) o *= Math.abs(1 - 2 * b); else e.blink = age + 2 + Math.random() * 7; }
+      if (sn >= 0 && sn < .7 && age > 0) o = Math.max(o, 1) * (1 + .22 * (1 - sn / .7));
+      e.open = o; if (o > .5) openCount++;
+      const px = ptr.on ? ptr.x : W * .3, py = ptr.on ? ptr.y : H * .75;                      // with no pointer, they read the address with you
+      const c = Math.cos(-e.rot), s = Math.sin(-e.rot), dx = px - e.x, dy = py - e.y;
+      let lx = (dx * c - dy * s) / (e.s * 2.4) * e.flip, ly = (dx * s + dy * c) / (e.s * 2.4);
+      const d = Math.hypot(lx, ly); if (d > 1) { lx /= d; ly /= d; }
+      const jit = calm ? 0 : Math.sin(t * 13 + e.ph) * .012;
+      e.lx += (lx + jit - e.lx) * .16; e.ly += (ly - e.ly) * .16;
+      const near = clamp(1 - Math.hypot(dx, dy) / (Math.min(W, H) * .7));
+      const want = sn >= 0 && sn < 1.1 ? 0 : .7 - .55 * near;
+      e.dil += (want - e.dil) * .12;
+      drawEye(e, t);
     }
-    for (const s of stars) {
-      if (s.dead >= 1) continue;
-      if (s.dead > 0) s.dead = Math.min(1, s.dead + dt * .5);
-      const dx = s.x * W - lens.x, dy = s.y * H - lens.y, r = Math.hypot(dx, dy) || .001, q = Math.sqrt(r * r + E2);
-      const r1 = (r + q) / 2, k = r1 / r;                                 // light bent around a point mass: nothing lands inside the ring
-      const mu = Math.min(5, 1 / Math.max(.02, 1 - Math.pow(E / r1, 4)));
-      const tw = calm ? 1 : .86 + .14 * Math.sin(t * s.tw + s.ph);
-      const size = s.sz * Math.sqrt(mu);
-      cx.globalAlpha = Math.min(1, s.a * tw * (.6 + .4 * mu)) * (1 - s.dead);
-      cx.fillStyle = s.c;
-      if (size < 1.3) cx.fillRect(lens.x + dx * k, lens.y + dy * k, size, size);
-      else { cx.beginPath(); cx.arc(lens.x + dx * k, lens.y + dy * k, size / 2, 0, 6.3); cx.fill(); }
-      const r2 = (q - r) / 2;                                             // the second, dimmer image, on the far side, inside
-      if (r2 > E * .45) {
-        const mu2 = 1 / (Math.pow(E / r2, 4) - 1);
-        if (mu2 > .04) { cx.globalAlpha = Math.min(.8, s.a * tw * mu2) * (1 - s.dead); cx.fillRect(lens.x - dx / r * r2, lens.y - dy / r * r2, s.sz * .8, s.sz * .8); }
-      }
+    if (flash) {                                                                             // impact frame
+      cx.globalCompositeOperation = "difference"; cx.fillStyle = "#fff"; cx.fillRect(-20, -20, W + 40, H + 40); cx.globalCompositeOperation = "source-over";
+      const b = eyes[0], R = rng(Math.floor(now / 40)); cx.fillStyle = "#000";
+      for (let i = 0; i < 46; i++) { const a = R() * 6.283, r0 = b.s * (1.25 + R() * .5), r1 = Math.hypot(W, H), w = .004 + R() * .02; cx.beginPath(); cx.moveTo(b.x + Math.cos(a) * r0, b.y + Math.sin(a) * r0); cx.lineTo(b.x + Math.cos(a - w) * r1, b.y + Math.sin(a - w) * r1); cx.lineTo(b.x + Math.cos(a + w) * r1, b.y + Math.sin(a + w) * r1); cx.fill(); }
     }
-    cx.globalAlpha = 1;
-
-    // the address is in front of it, and bends anyway
-    for (const L of letters) {
-      const dx = L.x - lens.x, dy = L.y - lens.y, r = Math.hypot(dx, dy) || .001, push = (Math.sqrt(r * r + E2) - r) / 2 * .85;
-      L.el.style.transform = `translate(${(dx / r * push).toFixed(1)}px, ${(dy / r * push).toFixed(1)}px)`;
-    }
-
-    // every so often a star near it goes out, and the count is corrected
-    if (!calm && t > nextDeath) {
-      nextDeath = t + 5 + Math.random() * 8;
-      const near = stars.filter((s) => !s.dead && s.x > 0 && s.x < 1 && s.y > 0 && s.y < 1 && Math.hypot(s.x * W - lens.x, s.y * H - lens.y) < E * 2.2);
-      if (near.length) { near[Math.floor(Math.random() * near.length)].dead = .01; alive--; $("#count").textContent = alive.toLocaleString("en-US"); }
-    }
-    const say = t < 25 ? "Nothing is here." : t < 70 ? "Almost nothing is here." : "Something is here.";
-    if (shownState !== say) { shownState = say; const el = $("#state"); el.style.opacity = 0; setTimeout(() => { el.textContent = say; el.style.opacity = 1; }, 2500); }
+    cx.restore();
+    if (t > 1.3) $("#frame").classList.add("in");
+    if (openCount !== shownCount) { shownCount = openCount; $("#count").textContent = openCount === 1 ? "1 eye open" : `${openCount} eyes open`; }
+    const say = openCount <= 1 ? "Nothing is here." : openCount < eyes.length ? "Something is here." : "All of them are here.";
+    if (say !== shownState) { shownState = say; const el = $("#state"); el.style.opacity = 0; setTimeout(() => { el.textContent = say; el.style.opacity = 1; }, calm ? 0 : 1200); }
     if (!calm) requestAnimationFrame(frame);
   }
 
@@ -206,42 +249,39 @@ h1 span { display: inline-block; will-change: transform; }
     shown = shown.slice(0, 40);
     const path = norm(shown);
     seed = hash(path);
-    $("#path").setAttribute("aria-label", shown);
-    $("#path").innerHTML = [...shown].map((c) => `<span aria-hidden="true">${esc(c)}</span>`).join("");
-    document.querySelector(".say").innerHTML = `<i>404.</i> There is no page at ${esc(shown)}. Not in this universe.`;
-    $("#field").textContent = `Field 404 · universe ${(1000000 + hash("u" + path) % 8999999).toLocaleString("en-US")}`;
+    $("#path").textContent = shown; $("#path").style.setProperty("--len", Math.max(6, shown.length));
+    document.querySelector(".say").innerHTML = `<b>404.</b> There is no page at ${esc(shown)}.`;
+    $("#field").textContent = `404 · universe ${(1000000 + hash("u" + path) % 8999999).toLocaleString("en-US")}`;
     const n = nearest(path), near = $("#near");
     if (n) {
       const lastSeg = n.p.split("/").pop(), e = edits(path.split("/").pop(), lastSeg);
-      const label = e.dist > 0 && e.dist <= 3 ? n.p.slice(0, n.p.length - lastSeg.length) + e.ops.map(([ch, changed]) => changed ? `<ins>${esc(ch)}</ins>` : esc(ch)).join("") : esc(n.p);
-      near.innerHTML = `The nearest thing that still exists is <a href="${BASE}${n.p === "/" ? "/" : n.p + "/"}" data-p="${esc(n.p)}">${label}</a>.`;
-    } else near.innerHTML = `Nothing like it exists here. <a href="${BASE}/" data-p="/">Home</a> does.`;
-    born = last = performance.now(); nextDeath = 9;
-    lens.x = innerWidth * 1.15; lens.y = -innerHeight * .2;
-    if (calm) { lens.x = innerWidth * .68; lens.y = innerHeight * .36; }
-    document.fonts.ready.then(() => { measure(); if (calm) frame(performance.now() + 60000); });
-    measure();
+      const label = e.dist > 0 && e.dist <= 3 ? esc(n.p.slice(0, n.p.length - lastSeg.length)) + e.ops.map(([ch, changed]) => changed ? `<ins>${esc(ch)}</ins>` : esc(ch)).join("") : esc(n.p);
+      near.innerHTML = `They are looking at <a href="${BASE}${n.p === "/" ? "/" : n.p + "/"}" data-p="${esc(n.p)}">${label}</a>. Go there.`;
+    } else near.innerHTML = `Nothing like it exists. <a href="${BASE}/" data-p="/">Go home</a> while they blink.`;
+    $("#frame").classList.toggle("in", calm);
+    born = performance.now(); snap = -9; shownCount = -1;
+    layout();
+    if (calm) frame(performance.now());
   }
 
   addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
-  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
-  document.addEventListener("pointerleave", () => { ptr.on = false; });
-  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(measure, 150); });
+  cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if ((performance.now() - born) > 1500) snap = performance.now(); });
+  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (calm) frame(performance.now()); }, 150); });
   const title = document.title;
-  document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "it is still here" : title; last = performance.now(); });
+  document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "they are still looking" : title; });
 
   $("#home").href = BASE + "/";
   if (PREVIEW) {
     $("#try").hidden = false;
     $("#try").addEventListener("submit", (e) => { e.preventDefault(); arrive($("#addr").value || "nowhere"); });
-    document.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); if (a.dataset.p) { $("#addr").value = a.dataset.p.slice(1); } });
-    arrive($("#addr").value);
+    document.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); if (a.dataset.p) $("#addr").value = a.dataset.p.slice(1); });
+    document.fonts.ready.then(() => arrive($("#addr").value));
   } else {
     let raw = location.pathname; if (BASE && raw.startsWith(BASE)) raw = raw.slice(BASE.length) || "/";
     arrive(raw);
     fetch(BASE + "/sitemap.xml").then((r) => r.ok ? r.text() : "").then((xml) => {
       const found = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => { let p = m[1]; try { p = new URL(p).pathname; } catch { /* path */ } if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length); return norm(p); });
-      if (found.length) { LIVE.length = 0; LIVE.push(...new Set(found)); arrive(raw); }
+      if (found.length) { LIVE.length = 0; LIVE.push(...new Set(found)); const b = born; arrive(raw); born = b; }
     }).catch(() => {});
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(BASE + "/sw.js", { scope: BASE + "/" }).catch(() => {});
   }

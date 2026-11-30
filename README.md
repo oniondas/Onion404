@@ -1,6 +1,6 @@
-# Field 404
+# Lidless
 
-**A 404 page where something heavy is drifting through the stars.** Built for the [404 Hackathon by haX.baby](https://hax.baby/hack404).
+**A 404 page where the dark opens its eyes.** Built for the [404 Hackathon by haX.baby](https://hax.baby/hack404).
 
 - Live site: https://oniondas.github.io/onion404/
 - A broken link: https://oniondas.github.io/onion404/this-does-not-exist
@@ -8,20 +8,20 @@
 
 ## The idea
 
-Cosmic horror is about scale and indifference, so the page shows almost nothing. A missing address opens onto a field of stars. The address you typed sits low on the page with two plain lines under it. Then you notice that a patch of sky is empty, and that the stars around it are in the wrong places.
+A missing address goes black. Then one enormous eye snaps open, with a single inverted flash like an impact frame in an animation. After that, smaller eyes open in the dark around it, one at a time, and all of them look at you.
 
-- **You only see it by what it bends.** Every star is drawn through the point-mass gravitational lens equation, so nothing lands inside the ring, stars crowd and brighten at its edge, and faint second images appear on the far side.
-- **It follows you.** It drifts toward your pointer or your touch, slowly, and grows the longer you stay.
-- **It bends the page.** When it passes behind the broken address, the letters are pushed apart by the same equation.
-- **It eats.** Every few seconds a star near it goes out, and the star count in the corner is corrected.
-- **Small things.** The note in the corner changes from "Nothing is here" to "Something is here". Leave the tab and its title changes. Each missing address is its own universe, with its own number and its own sky.
+- **They watch.** Every eye follows your pointer or your touch. Pupils tighten when you come close. With no pointer, they stare at the address you got wrong.
+- **They keep arriving.** The corner counts the open eyes. The note beside it goes from "Nothing is here" to "Something is here" to "All of them are here".
+- **Each is drawn, not downloaded.** Iris fibres, broken rings, veins, lids and lashes are painted on a canvas in code. No images.
+- **Each missing address has its own dark.** The path seeds the layout, the eye colours and the universe number.
+- **Small things.** Click and the big eye flinches with another flash. Leave the tab and its title changes.
 
 ## Still a helpful 404
 
 - Missing routes are served `404.html` by GitHub Pages with **HTTP status 404**.
 - Plain words: "404. There is no page at /x."
 - The nearest page that still exists, found by matching the broken address against `sitemap.xml` (word overlap plus a Damerau-Levenshtein edit script), with the letters you got wrong underlined. And a Home link.
-- The sky is one canvas, hidden from assistive tech. Everything a visitor needs is real text and real links, reachable by keyboard.
+- The eyes are one canvas, hidden from assistive tech. Everything a visitor needs is real text and real links, reachable by keyboard.
 - `prefers-reduced-motion`: a single still frame, nothing moves.
 - No sound, no trackers, no cookies, no dependencies, no build step. One HTML file.
 - Works without JavaScript (plain links) and offline (a small service worker).
@@ -40,7 +40,7 @@ cd /tmp/site && python3 -m http.server 8000
 
 | File | What it is |
 |---|---|
-| `404.html` | The whole page: styles, star field, lens, matcher. |
+| `404.html` | The whole page: styles, eyes, matcher. |
 | `index.html` and folders | A few real pages so there is something to be lost from. |
 | `sitemap.xml` | What the 404 page matches broken addresses against. |
 | `sw.js` | Offline fallback. |
@@ -51,4 +51,4 @@ Built with Claude (Anthropic) as a coding and brainstorming assistant. It helped
 
 ## Credits
 
-Fonts via Google Fonts, SIL Open Font License: EB Garamond, IBM Plex Mono. Built by [oniondas](https://github.com/oniondas). MIT licence.
+Fonts via Google Fonts, SIL Open Font License: Shippori Mincho B1, IBM Plex Mono. Built by [oniondas](https://github.com/oniondas). MIT licence.

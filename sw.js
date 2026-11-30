@@ -1,5 +1,5 @@
-// Offline: when the network is gone, a missing page still gets the field.
-const CACHE = "field-v1";
+// Offline: when the network is gone, a missing page still gets the eyes.
+const CACHE = "lidless-v1";
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll([BASE + "/404.html", BASE + "/", BASE + "/sitemap.xml"])).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
