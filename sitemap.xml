@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://oniondas.github.io/Onion404/</loc></url>
-  <url><loc>https://oniondas.github.io/Onion404/arrivals/</loc></url>
-  <url><loc>https://oniondas.github.io/Onion404/departures/</loc></url>
-  <url><loc>https://oniondas.github.io/Onion404/lost-property/</loc></url>
-  <url><loc>https://oniondas.github.io/Onion404/lost-property/umbrellas-1931/</loc></url>
-  <url><loc>https://oniondas.github.io/Onion404/about/</loc></url>
+  <url><loc>https://YOUR-SITE.example/</loc></url>
+  <url><loc>https://YOUR-SITE.example/arrivals/</loc></url>
+  <url><loc>https://YOUR-SITE.example/departures/</loc></url>
+  <url><loc>https://YOUR-SITE.example/lost-property/</loc></url>
+  <url><loc>https://YOUR-SITE.example/lost-property/umbrellas-1931/</loc></url>
+  <url><loc>https://YOUR-SITE.example/about/</loc></url>
 </urlset>

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-base="/Onion404">
+<html lang="en" data-base="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="There is no page at this address. Something else is here, and it has noticed you.">
 <meta name="theme-color" content="#050305">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/Onion404/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <title>404 · Lidless</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,10 +64,10 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     <h1 id="path">this address</h1>
     <p class="say"><b>404.</b> There is no page at this address.</p>
     <p class="near" id="near"></p>
-    <noscript><p class="near">Pages that do exist: <a href="/Onion404/">home</a>, <a href="/Onion404/arrivals/">arrivals</a>, <a href="/Onion404/departures/">departures</a>, <a href="/Onion404/lost-property/">lost property</a>.</p></noscript>
+    <noscript><p class="near">Pages that do exist: <a href="/">home</a>, <a href="/arrivals/">arrivals</a>, <a href="/departures/">departures</a>, <a href="/lost-property/">lost property</a>.</p></noscript>
   </main>
   <footer class="foot">
-    <a id="home" href="/Onion404/">← Home</a>
+    <a id="home" href="/">← Home</a>
     <form class="try" id="try" hidden><label for="addr">Try another</label><input id="addr" autocomplete="off" spellcheck="false" value="departurs"><button type="submit">Go</button></form>
     <span id="state" role="status">Nothing is here.</span>
   </footer>
@@ -120,8 +120,8 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   // depth layers: far eyes are drawn small and scaled up (cheap blur), mid eyes slightly soft
   const FAR = document.createElement("canvas"), fx = FAR.getContext("2d"), MID = document.createElement("canvas"), mx = MID.getContext("2d");
   const FAR_K = .32, MID_K = .62;
-  let TXT = { left: 0, right: 0, top: 0, bottom: 0 }, W = 0, H = 0, eyes = [], born = performance.now(), snap = -9, snapRot = 0, seed = 404, shownState = "", shownCount = -1;
-  const ptr = { x: 0, y: 0, on: false };
+  let BIGBOX = { l: 0, r: 0, t: 0, b: 0 }, TXT = { left: 0, right: 0, top: 0, bottom: 0 }, W = 0, H = 0, eyes = [], born = performance.now(), snap = -9, snapRot = 0, shock = null, shockId = 0, prev = 0, seed = 404, shownState = "", shownCount = -1;
+  const ptr = { x: 0, y: 0, on: false, mx: 0, my: 0 };
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const backOut = (t) => { t = clamp(t); const c = 2.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3), smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -180,7 +180,10 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   function drawEye(e, t, g) {
     const o = e.open, sl = e.slit || 0;
     const wb = e.wob || 0, bb = e.bub || 0;
-    g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.s * e.flip * (1 + wb), e.s * (1 - wb * .75));
+    g.save(); g.translate(e.x + e.ox, e.y + e.oy);
+    const qm = Math.hypot(e.qx, e.qy);                                                            // squash & stretch along any axis, volume kept
+    if (qm > .002) { const qa = Math.atan2(e.qy, e.qx) / 2, sx = 1 + Math.min(.5, qm); g.rotate(qa); g.scale(sx, 1 / sx); g.rotate(-qa); }
+    g.rotate(e.rot); g.scale(e.s * e.sz * e.flip * (1 + wb), e.s * e.sz * (1 - wb * .75));
     if (bb > .01) {                                                                               // a wet red bubble that the eye stretches out of
       const rx = .95 * bb * (1 + .5 * Math.min(1, o)), ry = .5 * bb * (1 - .5 * Math.min(1, o));
       const bg = g.createRadialGradient(-.25 * rx, -.35 * ry, .02, 0, 0, Math.max(rx, ry)); bg.addColorStop(0, `rgba(150,14,34,${.95 * bb})`); bg.addColorStop(.7, `rgba(70,4,14,${.9 * bb})`); bg.addColorStop(1, `rgba(20,0,4,${.6 * bb})`);
@@ -252,7 +255,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   // speed lines: thin tapered strokes around the big eye that draw outward and fade (low area, no flashing)
   function streaks(b, p, alpha, rot) {
     if (alpha <= 0) return;
-    const cxp = b.x + .1 * b.s, cyp = b.y - .1 * b.s, ep = easeOut(p);
+    const cxp = b.x + b.ox + .1 * b.s, cyp = b.y + b.oy - .1 * b.s, ep = easeOut(p);
     for (const l of b.lines) {
       const a = l.a + rot, ex = Math.cos(a), ey = Math.sin(a);
       const r0 = l.r0 + ep * .25, r1 = r0 + l.len * ep;
@@ -283,10 +286,10 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       if (ex > text.left - 20 && ex < text.right && ey > text.top - 20 && ey < text.bottom + 20) continue;
       big.lines.push(ln);
     }
-    const bigBox = { l: big.x - bs * 1.15, r: big.x + bs * 1.45, t: big.y - bs * 1.15, b: big.y + bs * .85 };
+    const bigBox = BIGBOX = { l: big.x - bs * 1.15, r: big.x + bs * 1.45, t: big.y - bs * 1.15, b: big.y + bs * .85 };
     eyes = [big];
     // the rest come in asymmetric clusters; each cluster has a near, mid and far member
-    const want = narrow ? 8 : 14, clusters = narrow ? 3 : 4;
+    const want = narrow ? 7 : 12, clusters = narrow ? 3 : 4;
     let tries = 0, ci = 0;
     const centres = [];
     while (centres.length < clusters && tries++ < 400) {
@@ -297,20 +300,19 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       centres.push({ x, y });
     }
     tries = 0;
-    while (eyes.length < want && tries++ < 3000 && centres.length) {
-      const c = centres[ci % centres.length]; ci++;
+    while (eyes.length < want && tries++ < 3000 && centres.length) {                               // a colony: each new eye buds off one already there, and will shove its way in
+      const k = ci++ % centres.length, c = centres[k], kin = eyes.filter((e) => e.cl === k);
       const z = R() < .3 ? 2 : R() < .55 ? 1 : 0;                                                  // 0 near, 1 mid, 2 far
-      const s = (narrow ? 16 : 22) * [1.6, 1.05, .7][z] * (.75 + R() * .6), a = R() * 6.283, d = R() * (narrow ? 70 : 120) + s;
-      const x = c.x + Math.cos(a) * d * 1.3, y = c.y + Math.sin(a) * d * .8;
+      const s = (narrow ? 16 : 22) * [1.6, 1.05, .7][z] * (.75 + R() * .6), a = R() * 6.283;
+      let x = c.x, y = c.y;
+      if (kin.length) { const par = kin[Math.floor(R() * kin.length)], d = (par.s + s) * .6; x = par.x + Math.cos(a) * d * 1.2; y = par.y + Math.sin(a) * d * .8; }
       if (x > text.left - s * 1.4 && x < text.right + s * 1.4 && y > text.top - s && y < text.bottom + s) continue;
       if (y < 56 + s || y > H - 56 - s || x < s * 1.2 || x > W - s * 1.4) continue;
-      if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
-      if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.2)) continue;
-      const k = centres.indexOf(c), n = eyes.filter((e) => e.cl === k).length;
-      eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: .75 + k * (narrow ? .9 : 1.1) + n * (.1 + R() * .22) });
+      if (z < 2 && x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
+      eyes.push({ x, y, s, z, cl: k, rot: (R() - .5) * 1.2, flip: R() < .5 ? -1 : 1, hue: R() < .14 ? 44 : 346 + Math.floor(R() * 3) * 6, at: .9 + (eyes.length - 1) * (.4 + R() * .45) });
     }
     // surprise eyes: hidden in the dark, they open later, one by one, or wherever the pointer rests
-    const late = narrow ? 5 : 9; let li = 0; tries = 0;
+    const late = narrow ? 4 : 6; let li = 0; tries = 0;
     while (li < late && tries++ < 3000) {
       const z = R() < .5 ? 0 : 1, s = (narrow ? 16 : 22) * [1.5, 1.05][z] * (.7 + R() * .7);
       const x = W * (.03 + R() * .94), y = H * (.1 + R() * .8);
@@ -319,16 +321,82 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       if (x > bigBox.l - s && x < bigBox.r && y > bigBox.t - s && y < bigBox.b + s) continue;
       if (eyes.some((e) => Math.hypot(e.x - x, e.y - y) < (e.s + s) * 1.3)) continue;
       const side = R() < .22;                                                                      // a few open sideways
-      eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 7 + li * (2.5 + R() * 2.5) });
+      eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 9 + li * (2 + R() * 2.5) });
       li++;
     }
     eyes.forEach((e) => { e.mode = e.big ? 0 : Math.floor(R() * 5); });                            // each eye looks its own way
     eyes.sort((a, b) => (b.z - a.z) || (a.big ? -1 : b.big ? 1 : 0));   // far first; the big eye leads the near ones
-    for (const e of eyes) Object.assign(e, { open: 0, slit: 0, lx: 0, ly: 0, tx: 0, ty: 0, nx: 0, dil: .6, focus: 0, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
+    for (const e of eyes) Object.assign(e, { ox: 0, oy: 0, wx: 0, wy: 0, vx: 0, vy: 0, sz: 1, vz: 0, qx: 0, qy: 0, qvx: 0, qvy: 0, nt: 2 + R() * 5, popped: false, shk: shockId, mass: e.big ? 5 : Math.max(.5, Math.pow(e.s / 22, 1.5)), open: 0, slit: 0, lx: 0, ly: 0, tx: 0, ty: 0, nx: 0, dil: .6, focus: 0, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
+    if (calm) for (let i = 0; i < 400; i++) physics(99, 1 / 60, -9);   // no motion: let the colony settle off-screen, show the result
+  }
+
+  // ── the flesh: small eyes are soft bodies. They bud in small, swell like bubbles, and shove their neighbours out of the way for good. ──
+  // (x,y) drift under contact pressure (position velocity vx,vy); (ox,oy) is a springy lean on top; sz swells; (qx,qy) is a volume-keeping stretch.
+  const c2 = (a) => [Math.cos(2 * a), Math.sin(2 * a)];
+  function kick(e, nx, ny, push, squash, swell) {
+    const [a, b] = c2(Math.atan2(ny, nx)), rm = Math.sqrt(e.mass);
+    e.wx += nx * push / e.mass; e.wy += ny * push / e.mass;
+    e.qvx -= a * squash / rm; e.qvy -= b * squash / rm; e.vz += swell / rm;
+  }
+  function wall(e, dt) {                                                                            // keep clear of the words, the big eye and the screen edge
+    const r = e.s * e.sz * .95, K = 170 * dt, box = (l, rt, tp, bt) => {
+      if (e.x > l - r && e.x < rt + r && e.y > tp - r * .6 && e.y < bt + r * .6) {
+        const dl = e.x - (l - r), dr = rt + r - e.x, du = e.y - (tp - r * .6), dd = bt + r * .6 - e.y, m = Math.min(dl, dr, du, dd);
+        if (m === dl) e.vx -= m * K; else if (m === dr) e.vx += m * K; else if (m === du) e.vy -= m * K; else e.vy += m * K;
+      }
+    };
+    box(TXT.left, TXT.right, TXT.top, TXT.bottom);
+    if (e.z < 2) box(BIGBOX.l, BIGBOX.r, BIGBOX.t, BIGBOX.b);                                       // far eyes may slip behind the big one
+    if (e.x < r * 1.2) e.vx += (r * 1.2 - e.x) * K; if (e.x > W - r * 1.4) e.vx -= (e.x - W + r * 1.4) * K;
+    const top = 56 + r * .5, bot = H - 56 - r * .5; if (e.y < top) e.vy += (top - e.y) * K; if (e.y > bot) e.vy -= (e.y - bot) * K;
+  }
+  function physics(t, dt, sn) {
+    const E = eyes, n = E.length, sp = Math.hypot(ptr.mx, ptr.my), pa = Math.atan2(ptr.my, ptr.mx);
+    for (const e of E) { e.age = t - e.at; e.tqx = 0; e.tqy = 0; e.tsz = 1; e.tox = 0; e.toy = 0; }
+    for (const e of E) {
+      if (e.big || e.age < 0) continue;
+      if (!e.popped) { e.popped = true; e.sz = .28; e.vz = 3 / Math.sqrt(e.mass); }                 // a bud: starts small, overshoots as it swells
+      const br = Math.sin(t * (.7 + (e.ph % 1) * .5) + e.ph);                                        // breathing
+      e.tsz += .03 * br + .2 * e.focus; e.tqx += .035 * Math.sin(t * .6 + e.ph); e.tqy += .035 * Math.cos(t * .5 + e.ph * 2);
+      if (ptr.on && e.focus > .02) {                                                                // the ones it looks at swell and lean toward the pointer
+        const dx = ptr.x - e.x, dy = ptr.y - e.y, d = Math.hypot(dx, dy) || 1, [a, b] = c2(Math.atan2(dy, dx));
+        e.tox += dx / d * e.s * .3 * e.focus; e.toy += dy / d * e.s * .3 * e.focus; e.tqx += .12 * e.focus * a; e.tqy += .12 * e.focus * b;
+        if (sp > 6) { const k = Math.min(sp, 60) * .04 * e.focus / Math.sqrt(e.mass), [ma, mb] = c2(pa); e.qvx += k * ma; e.qvy += k * mb; e.wx += ptr.mx * .15 * e.focus / e.mass; e.wy += ptr.my * .15 * e.focus / e.mass; }
+      }
+      if (e.age > 1 && t > e.nt) { const a = Math.random() * 6.283; kick(e, Math.cos(a), Math.sin(a), 20 + Math.random() * 25, 1.5 + Math.random() * 2.5, (Math.random() - .5) * 2.4); e.nt = t + 1.5 + Math.random() * 5; }   // an idle twitch
+      if (shock && e.shk < shock.id) {                                                              // a click is a pressure wave
+        const dx = e.x - shock.x, dy = e.y - shock.y, d = Math.hypot(dx, dy) || 1;
+        if (t - shock.t0 > d / 1000) { e.shk = shock.id; const k = 1 / (1 + d / 220); kick(e, dx / d, dy / d, 150 * k, 4 * k, -3.2 * k); }
+      }
+      wall(e, dt);
+    }
+    for (let i = 0; i < n; i++) {                                                                   // contact: overlapping eyes are pushed apart for good, and flatten where they touch
+      const a = E[i]; if (a.big || a.age < 0) continue;
+      for (let j = i + 1; j < n; j++) {
+        const b = E[j]; if (b.big || b.age < 0) continue;
+        const ax = a.x + a.ox, ay = a.y + a.oy, bx = b.x + b.ox, by = b.y + b.oy, dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
+        const ra = a.s * a.sz * 1.05, rb = b.s * b.sz * 1.05, ov = ra + rb - d;
+        if (ov <= 0) continue;
+        const nx = dx / d, ny = dy / d, wa = (b.mass * b.sz) / (a.mass * a.sz + b.mass * b.sz), f = ov * 190 * dt, c = Math.min(.3, ov / (ra + rb) * 1.4), [u, v] = c2(Math.atan2(dy, dx));
+        a.vx -= nx * f * wa; a.vy -= ny * f * wa; b.vx += nx * f * (1 - wa); b.vy += ny * f * (1 - wa);
+        a.tqx -= c * u; a.tqy -= c * v; b.tqx -= c * u; b.tqy -= c * v;
+      }
+    }
+    const fr = Math.exp(-5.5 * dt);
+    for (const e of E) {
+      if (e.big) continue;
+      e.vx *= fr; e.vy *= fr; e.x += e.vx * dt; e.y += e.vy * dt;
+      const lim = e.s * .6; e.tox = clamp(e.tox, -lim, lim); e.toy = clamp(e.toy, -lim, lim);
+      e.wx += (60 * (e.tox - e.ox) - 5.5 * e.wx) * dt; e.ox += e.wx * dt; e.wy += (60 * (e.toy - e.oy) - 5.5 * e.wy) * dt; e.oy += e.wy * dt;
+      e.vz += (110 * (e.tsz - e.sz) - 6 * e.vz) * dt; e.sz = clamp(e.sz + e.vz * dt, .15, 1.6);
+      e.qvx += (130 * (e.tqx - e.qx) - 7 * e.qvx) * dt; e.qx += e.qvx * dt; e.qvy += (130 * (e.tqy - e.qy) - 7 * e.qvy) * dt; e.qy += e.qvy * dt;
+    }
+    ptr.mx = ptr.my = 0;
   }
 
   function frame(now) {
-    const t = (now - born) / 1000, sn = (now - snap) / 1000;
+    const t = (now - born) / 1000, sn = (now - snap) / 1000, dt = clamp((now - prev) / 1000, .001, .033); prev = now;
+    if (!calm) physics(t, dt, sn);
     cx.fillStyle = "#050305"; cx.fillRect(-20, -20, W + 40, H + 40);
     fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, FAR.width, FAR.height); fx.setTransform(FAR_K, 0, 0, FAR_K, 0, 0);
     mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, MID.width, MID.height); mx.setTransform(MID_K, 0, 0, MID_K, 0, 0);
@@ -418,13 +486,14 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       near.innerHTML = `They are looking at <a href="${BASE}${n.p === "/" ? "/" : n.p + "/"}" data-p="${esc(n.p)}">${label}</a>. Go there.`;
     } else near.innerHTML = `Nothing like it exists. <a href="${BASE}/" data-p="/">Go home</a> while they blink.`;
     $("#frame").classList.toggle("in", calm);
-    born = performance.now(); snap = -9; shownCount = -1;
+    born = performance.now(); snap = -9; shownCount = -1; shock = null;
     layout();
     if (calm) frame(performance.now());
   }
 
-  let lastCall = 0; addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.moved = performance.now(); }, { passive: true });
-  cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if ((performance.now() - born) > 2000) { snap = performance.now(); snapRot = (Math.random() - .5) * .5; } });
+  let lastCall = 0; addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.moved = performance.now(); ptr.mx += e.movementX || 0; ptr.my += e.movementY || 0; }, { passive: true });
+  cv.addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; shock = { id: ++shockId, t0: (performance.now() - born) / 1000, x: e.clientX, y: e.clientY };
+    if ((performance.now() - born) > 2000) { snap = performance.now(); snapRot = (Math.random() - .5) * .5; } });
   let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (calm) frame(performance.now()); }, 150); });
   const title = document.title;
   document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "they are still looking" : title; });
