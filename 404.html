@@ -176,6 +176,40 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
   }
   const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; };
 
+
+  // anime pupils. 0 slit (the original), 1 tomoe wheel, 2 ringed, 3 wide sparkle, 4 hypnotic spiral. The wheel and the spiral spin faster when you look at them.
+  const STYLES = [[0, .34], [1, .3], [2, .14], [3, .14], [4, .08]];
+  const pickStyle = (r) => { for (const [id, w] of STYLES) { if ((r -= w) < 0) return id; } return 0; };
+  function pupil(g, e, t, ix, iy, R) {
+    const ink = "#020001", spin = t * (1 + 3.2 * e.focus) * e.flip + e.ph, st = e.style;
+    g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = "round";
+    if (st === 1) {
+      g.beginPath(); g.arc(ix, iy, R * .15, 0, 7); g.fill();
+      g.lineWidth = R * .03; g.strokeStyle = "rgba(6,0,2,.85)"; g.beginPath(); g.arc(ix, iy, R * .46, 0, 7); g.stroke();
+      for (let k = 0; k < 3; k++) {
+        const a = spin + k * 2.094, c = (r, d) => [ix + Math.cos(a + d) * R * r, iy + Math.sin(a + d) * R * r];
+        g.beginPath(); g.arc(...c(.46, 0), R * .105, 0, 7); g.fill();
+        g.beginPath(); g.moveTo(...c(.55, .02)); g.quadraticCurveTo(...c(.66, .55), ...c(.46, 1.05)); g.quadraticCurveTo(...c(.5, .5), ...c(.38, .05)); g.closePath(); g.fill();
+      }
+    } else if (st === 2) {
+      g.beginPath(); g.arc(ix, iy, R * .1, 0, 7); g.fill();
+      g.lineWidth = R * .035; g.strokeStyle = "rgba(6,0,2,.9)";
+      for (let k = 1; k <= 4; k++) { g.beginPath(); g.arc(ix, iy, R * (.14 + .12 * k), 0, 7); g.stroke(); }
+      g.fillStyle = "rgba(255,80,90,.5)"; for (let k = 0; k < 6; k++) { const a = k * 1.047 + .3; g.beginPath(); g.arc(ix + Math.cos(a) * R * .38, iy + Math.sin(a) * R * .38, R * .018, 0, 7); g.fill(); }
+    } else if (st === 3) {
+      const r = R * (.36 + .1 * e.dil);
+      g.beginPath(); g.arc(ix, iy, r, 0, 7); g.fill();
+      g.strokeStyle = "rgba(255,90,100,.55)"; g.lineWidth = R * .02; g.beginPath(); g.arc(ix, iy, r, 0, 7); g.stroke();
+      g.fillStyle = "rgba(255,252,248,.97)"; g.beginPath(); g.arc(ix - r * .38, iy - r * .42, r * .27, 0, 7); g.fill(); g.beginPath(); g.arc(ix + r * .36, iy + r * .34, r * .12, 0, 7); g.fill();
+      const q = r * (.3 + .1 * Math.sin(t * 3 + e.ph)), sx = ix + r * .45, sy = iy - r * .42;                    // a four-point twinkle
+      g.beginPath(); g.moveTo(sx, sy - q); g.quadraticCurveTo(sx, sy, sx + q, sy); g.quadraticCurveTo(sx, sy, sx, sy + q); g.quadraticCurveTo(sx, sy, sx - q, sy); g.quadraticCurveTo(sx, sy, sx, sy - q); g.fill();
+    } else {
+      g.lineWidth = R * .055; g.beginPath();
+      for (let i = 0; i <= 64; i++) { const u = i / 64, a = u * 18.8 + spin, r = R * .5 * u; g[i ? "lineTo" : "moveTo"](ix + Math.cos(a) * r, iy + Math.sin(a) * r); }
+      g.stroke(); g.beginPath(); g.arc(ix, iy, R * .06, 0, 7); g.fill();
+    }
+  }
+
   function goo(x) { if (x <= 0) return 0; if (x >= 1) return 1; return 1 + .55 * Math.pow(2, -9 * x) * Math.sin((x * 9 - .75) * 2.094); }   // springy, liquid overshoot
   function drawEye(e, t, g) {
     const o = e.open, sl = e.slit || 0;
@@ -211,9 +245,11 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
     for (const v of e.veins) { g.beginPath(); v.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
     const ix = e.lx * .3, iy = -.12 + e.ly * .17, R = .6;
     g.drawImage(iris(e.hue), ix - R, iy - R, R * 2, R * 2);
-    const pw = R * (.035 + .22 * e.dil), ph = R * .62;                                              // pupil: a vesica slit with a red rim
-    g.beginPath(); g.moveTo(ix, iy - ph); g.quadraticCurveTo(ix + pw * 2, iy, ix, iy + ph); g.quadraticCurveTo(ix - pw * 2, iy, ix, iy - ph); g.closePath();
-    g.fillStyle = "#020001"; g.fill(); g.strokeStyle = "rgba(255,60,70,.35)"; g.lineWidth = .012; g.stroke();
+    if (!e.style) {
+      const pw = R * (.035 + .22 * e.dil), ph = R * .62;                                              // pupil: a vesica slit with a red rim
+      g.beginPath(); g.moveTo(ix, iy - ph); g.quadraticCurveTo(ix + pw * 2, iy, ix, iy + ph); g.quadraticCurveTo(ix - pw * 2, iy, ix, iy - ph); g.closePath();
+      g.fillStyle = "#020001"; g.fill(); g.strokeStyle = "rgba(255,60,70,.35)"; g.lineWidth = .012; g.stroke();
+    } else pupil(g, e, t, ix, iy, R);
     // cel shadow cast by the upper lid: a hard-edged band, not a blur
     g.fillStyle = "rgba(40,0,10,.5)"; g.beginPath(); upper();
     g.bezierCurveTo(L.u2[0], L.u2[1] + .3, L.u1[0], L.u1[1] + .34, IN[0], IN[1] + .06); g.closePath(); g.fill();
@@ -324,7 +360,7 @@ h1 { margin: 0 0 14px; font: 800 clamp(30px, calc(42vw / (var(--len, 10) * .56))
       eyes.push({ x, y, s, z, cl: -1, late: true, rot: side ? (R() < .5 ? 1.45 : -1.45) : (R() - .5) * 1.4, flip: R() < .5 ? -1 : 1, hue: R() < .2 ? 44 : 346 + Math.floor(R() * 3) * 6, at: 9 + li * (2 + R() * 2.5) });
       li++;
     }
-    eyes.forEach((e) => { e.mode = e.big ? 0 : Math.floor(R() * 5); });                            // each eye looks its own way
+    eyes.forEach((e) => { e.mode = e.big ? 0 : Math.floor(R() * 5); e.style = e.big || e.hue === 44 ? 0 : pickStyle(R()); });   // gold eyes stay cat-slit; the rest get a style from this address's seed                            // each eye looks its own way
     eyes.sort((a, b) => (b.z - a.z) || (a.big ? -1 : b.big ? 1 : 0));   // far first; the big eye leads the near ones
     for (const e of eyes) Object.assign(e, { ox: 0, oy: 0, wx: 0, wy: 0, vx: 0, vy: 0, sz: 1, vz: 0, qx: 0, qy: 0, qvx: 0, qvy: 0, nt: 2 + R() * 5, popped: false, shk: shockId, mass: e.big ? 5 : Math.max(.5, Math.pow(e.s / 22, 1.5)), open: 0, slit: 0, lx: 0, ly: 0, tx: 0, ty: 0, nx: 0, dil: .6, focus: 0, veins: veins(), lash: lash(), blink: 3 + R() * 6, ph: R() * 9 });
     if (calm) for (let i = 0; i < 400; i++) physics(99, 1 / 60, -9);   // no motion: let the colony settle off-screen, show the result
